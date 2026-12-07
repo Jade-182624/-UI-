@@ -1,0 +1,13 @@
+{
+  "_说明": "按 id 覆盖内置表；没写的字段沿用内置。dir 可用绝对路径。",
+  "_示例": {
+    "id": "alauncher",
+    "process": "ALauncher.exe",
+    "dir": "C:\\Users\\admin\\Desktop\\实验\\bin",
+    "files": [
+      "theme.css"
+    ],
+    "build": "scripts\\build.ps1",
+    "note": "改完重启启动器生效"
+  }
+}

@@ -1,0 +1,29 @@
+  hook 已装: InternetOpenUrlW @0x755AAA90
+  hook 已装: HttpOpenRequestW @0x75544940
+  hook 已装: InternetReadFile @0x754FB0F0
+Movie = http://127.0.0.1:8791/entry-probe6.swf
+
+=== 网络相关模块 ===
+  Flash.ocx base=0x57360000
+  WS2_32.dll base=0x778A0000
+  WININET.dll base=0x75230000
+  urlmon.dll base=0x61E70000
+  WINHTTP.dll base=0x6C710000
+
+=== 句柄 -> URL ===
+  0x00CC000C  /flash/core/LoginConfig.xml
+  0x00CC0014  /
+  0x00CC001C  /resource.cfg
+  0x00CC0024  /crossdomain.xml
+
+=== 记录 ===
+  hook 已装: InternetOpenUrlW @0x755AAA90
+  hook 已装: HttpOpenRequestW @0x75544940
+  hook 已装: InternetReadFile @0x754FB0F0
+  [OpenRequest] h=0x00CC000C /entry-probe6.swf
+  *** SWF 字节来自 h=0x00CC000C read=2048 对应请求=/entry-probe6.swf
+  [OpenRequest] h=0x00CC000C /probe-marker-A3B7-14
+  [OpenRequest] h=0x00CC0014 /
+  [OpenRequest] h=0x00CC001C /resource.cfg
+  [OpenRequest] h=0x00CC0024 /crossdomain.xml
+  [OpenRequest] h=0x00CC000C /flash/core/LoginConfig.xml

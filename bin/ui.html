@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>火影忍者</title>
+<style>
+  /*__THEME_VARS__*/
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: var(--c-bg-0, #0d1117); color: var(--c-text-1, #e6edf3);
+    font-family: "Microsoft YaHei UI", "Segoe UI", sans-serif;
+    -webkit-user-select: none; user-select: none;
+  }
+  #top {
+    height: 54px; display: flex; align-items: center;
+    padding: 0 var(--sp-8, 20px); background: var(--c-bg-1, #151b23);
+    border-bottom: 1px solid var(--c-line-1, #21262d);
+  }
+  #logo {
+    font-size:var(--fs-lg, 17px); font-weight: 600; letter-spacing: .5px;
+    background: linear-gradient(90deg,var(--c-accent, #ff8a3d),var(--c-accent-2, #ffb648));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  #sub { color: var(--c-text-4, #6e7681); font-size:var(--fs-sm, 12px); margin-left: var(--sp-5, 12px); }
+  #acct { margin-left: auto; display: flex; align-items: center; gap: var(--sp-3, 8px); }
+  #wctl { display: flex; align-items: center; gap: var(--sp-1, 4px); margin-left: var(--sp-7, 16px); }
+  #wctl .wc {
+    width: 38px; height: 38px; border-radius: var(--r-4, 7px); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--c-text-5, #7d8590); transition: background .12s, color .12s;
+  }
+  #wctl .wc:hover { background: var(--c-line-1, #21262d); color: var(--c-text-1, #e6edf3); }
+  #wctl .wc.close:hover { background: var(--c-danger-press, #c9382f); color: var(--c-white, #fff); }
+  #wctl .wc svg { display: block; }
+  /* 锁死的快捷键：灰、不可点，鼠标是禁止符号 */
+  .key.locked { color: var(--c-text-6, #586069); border-style: dashed; cursor: not-allowed; }
+  #chips { display: flex; align-items: center; gap: 7px; }
+
+  /* ---------- 账号胶囊 ----------
+     全部只过渡颜色/阴影/透明度，尺寸与位置永不动画，
+     时长 180ms + 缓出曲线，切换状态时是"柔和的呼吸感"而不是弹跳。 */
+  .acct {
+    position: relative;
+    display: flex; align-items: center; gap: var(--sp-2, 6px); cursor: pointer;
+    padding: var(--sp-2, 6px) var(--sp-6, 14px); border-radius: 999px; font-size:var(--fs-12p5, 12.5px);
+    background: var(--c-bg-input, #161d26); border: 1px solid var(--c-line-1, #21262d); color: var(--c-text-3, #8b949e);
+    white-space: nowrap;
+    transition: background .18s cubic-bezier(.22,.61,.36,1),
+                border-color .18s cubic-bezier(.22,.61,.36,1),
+                color .18s cubic-bezier(.22,.61,.36,1),
+                box-shadow .18s cubic-bezier(.22,.61,.36,1);
+  }
+  .acct:hover {
+    background: var(--c-bg-pill, #1b232d); border-color: var(--c-line-hover, #3a434e); color: var(--c-text-pill, #d5dde6);
+    box-shadow:var(--shadow-1, 0 2px 10px rgba(var(--c-black-rgb), .30));
+  }
+  .acct:active { background: var(--c-bg-pill-active, #202a35); }
+
+  /* 当前账号：淡淡的橙色内发光 + 一圈柔边，不用刺眼的实心描边 */
+  .acct.on {
+    background: linear-gradient(180deg, var(--c-bg-grad-start, #253242) 0%, var(--c-bg-grad-end, #1d2836) 100%);
+    border-color: rgba(var(--c-accent-rgb), .72);
+    color: var(--c-accent-soft, #ffbe6d);
+    box-shadow: 0 0 0 1px rgba(var(--c-accent-rgb), .10),
+                0 3px 14px rgba(var(--c-accent-rgb), .10),
+                inset 0 1px 0 rgba(var(--c-white-rgb), .04);;
+  }
+  .acct.on:hover {
+    border-color: rgba(var(--c-accent-hi-rgb), .95);
+    box-shadow: 0 0 0 1px rgba(var(--c-accent-rgb), .16),
+                0 4px 18px rgba(var(--c-accent-rgb), .18),
+                inset 0 1px 0 rgba(var(--c-white-rgb), .06);;
+  }
+
+  .acct .nm {
+    max-width: 132px; overflow: hidden; text-overflow: ellipsis;
+    letter-spacing: .2px;
+    transition: opacity .18s cubic-bezier(.22,.61,.36,1);
+  }
+  .acct.on .nm { text-shadow: 0 0 14px rgba(var(--c-accent-mid-rgb), .30); }
+
+  /* 悬停时 × 盖住的那段文字渐隐，跟 × 一起"化开" */
+  .acct:hover .nm {
+    -webkit-mask-image: linear-gradient(to right,
+      #000 0, #000 calc(100% - 34px), rgba(var(--c-black-rgb), .40) calc(100% - 19px), transparent 100%);
+    mask-image: linear-gradient(to right,
+      #000 0, #000 calc(100% - 34px), rgba(var(--c-black-rgb), .40) calc(100% - 19px), transparent 100%);
+  }
+
+  /* × ：磨砂玻璃圆点，软边由径向渐变做出来；出现/消失是淡入淡出 */
+  .acct .bx {
+    position: absolute; right: 5px; top: 50%; margin-top: -var(--sp-3, 8px);
+    width: 16px; height: 16px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; font-size:var(--fs-11, 11px); line-height: 1; font-weight: 700;
+    color: var(--c-text-hi-2, #eef3f8); cursor: pointer;
+    background: radial-gradient(circle at 50% 50%,
+                rgba(var(--c-text-hi-rgb), .30) 0%,
+                rgba(var(--c-text-hi-rgb), .22) 52%,
+                rgba(var(--c-text-hi-rgb), .07) 74%,
+                rgba(var(--c-text-hi-rgb), 0) 100%);
+    opacity: 0; visibility: hidden;
+    transition: opacity .18s cubic-bezier(.22,.61,.36,1),
+                background .18s cubic-bezier(.22,.61,.36,1),
+                color .18s cubic-bezier(.22,.61,.36,1);
+  }
+  .acct:hover .bx { opacity: 1; visibility: visible; }
+  .acct .bx:hover {
+    color: var(--c-white, #fff);
+    background: radial-gradient(circle at 50% 50%,
+                rgba(var(--c-danger-deep-rgb), .95) 0%,
+                rgba(var(--c-danger-deep-rgb), .88) 52%,
+                rgba(var(--c-danger-deep-rgb), .30) 74%,
+                rgba(var(--c-danger-deep-rgb), 0) 100%);
+  }
+  .acct .bx:active { color: var(--c-danger-soft, #ffd9d6); }
+
+  .acct.dragging { opacity: .40; box-shadow:var(--shadow-2, 0 6px 18px rgba(var(--c-black-rgb), .45)); }
+  .acct.drop { border-color: var(--c-accent, #ff8a3d); box-shadow: 0 0 0 2px rgba(var(--c-accent-rgb), .20);; }
+  #add {
+    font-size:var(--fs-12p5, 12.5px); color: var(--c-text-3, #8b949e); cursor: pointer;
+    padding: 5px 11px; border-radius: 999px; border: 1px dashed var(--c-line-2, #30363d);
+    transition: all .12s; white-space: nowrap;
+  }
+  #add {
+    transition: background .18s cubic-bezier(.22,.61,.36,1),
+                border-color .18s cubic-bezier(.22,.61,.36,1),
+                color .18s cubic-bezier(.22,.61,.36,1);
+  }
+  #add:hover { color: var(--c-accent-2, #ffb648); border-color: var(--c-accent, #ff8a3d); background: rgba(var(--c-accent-rgb), .06); }
+  #who { font-size:var(--fs-12p5, 12.5px); color: var(--c-text-3, #8b949e); cursor: pointer;
+         padding: 5px var(--sp-4, 10px); border-radius: var(--r-1, 6px); transition: background .12s; }
+  #who:hover { background: var(--c-bg-hover, #1c2430); }
+  #who:hover b { color: var(--c-accent-2, #ffb648); }
+  #who b { color: var(--c-info, #58a6ff); font-weight: 500; }
+  #out {
+    display: none; font-size:var(--fs-sm, 12px); color: var(--c-text-3, #8b949e); cursor: pointer;
+    padding: 5px 11px; border-radius: var(--r-1, 6px); border: 1px solid var(--c-line-2, #30363d);
+    transition: all .12s;
+  }
+  #out:hover { color: var(--c-danger, #ff7b72); border-color: var(--c-danger, #ff7b72); background: var(--c-bg-danger-soft, #1c1517); }
+
+  #body { display: flex; height: calc(100% - 54px); }
+
+  #side {
+    width: 152px; flex-shrink: 0; display: flex; flex-direction: column;
+    background: var(--c-bg-side, #10151c); border-right: 1px solid var(--c-line-1, #21262d);
+  }
+  #areas { flex: 1; padding: var(--sp-4, 10px) 0; overflow-y: auto; }
+  /* 设置项：外观与「公测 / 联盟 / 正式」完全一致，仅位置固定在左下角 */
+  #sideSet {
+    flex-shrink: 0; display: block;
+    padding: 13px var(--sp-7, 16px); font-size:var(--fs-15, 15px); color: var(--c-text-3, #8b949e);
+    cursor: pointer; border-left: 2px solid transparent;
+    user-select: none;
+  }
+  #sideSet:hover { background: var(--c-bg-input, #161d26); color: var(--c-text-2, #c9d1d9); }
+  #sideSet svg { width: 13px; height: 13px; vertical-align: -2px; margin-right: 5px; }
+  .area {
+    padding: 13px var(--sp-7, 16px); font-size:var(--fs-15, 15px); color: var(--c-text-3, #8b949e);
+    cursor: pointer; border-left: 2px solid transparent;
+  }
+  .area:hover { background: var(--c-bg-input, #161d26); color: var(--c-text-2, #c9d1d9); }
+  .area.on {
+    color: var(--c-accent-2, #ffb648); background: var(--c-bg-accent-soft, #1a2129);
+    border-left-color: var(--c-accent, #ff8a3d); font-weight: 500;
+  }
+  .area .n { color: var(--c-line-3, #484f58); font-size:var(--fs-11, 11px); margin-left: var(--sp-1, 4px); }
+
+  #main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+  #searchbar { padding: var(--sp-5, 12px) var(--sp-7, 16px) var(--sp-3, 8px); display: flex; gap: var(--sp-4, 10px); align-items: center; }
+  #q {
+    flex: 1; height: 34px; background: var(--c-bg-0, #0d1117); border: 1px solid var(--c-line-2, #30363d);
+    border-radius: var(--r-1, 6px); color: var(--c-text-1, #e6edf3); padding: 0 var(--sp-5, 12px); font-size:var(--fs-md, 13px);
+    outline: none; font-family: inherit;
+  }
+  #q:focus { border-color: var(--c-info, #58a6ff); }
+  #q::placeholder { color: var(--c-line-3, #484f58); }
+  /* 选中输入栏时把提示文字清掉，只留下光标 */
+  #q:focus::placeholder { color: transparent; }
+  #count { font-size:var(--fs-sm, 12px); color: var(--c-text-4, #6e7681); white-space: nowrap; }
+
+  #list {
+    flex: 1; overflow-y: auto; padding: var(--sp-1, 4px) var(--sp-7, 16px) var(--sp-7, 16px);
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--sp-3, 8px); align-content: start;
+  }
+  .zone {
+    height: 52px; background: var(--c-bg-1, #151b23); border: 1px solid var(--c-line-1, #21262d);
+    border-radius: var(--r-4, 7px); padding: 0 var(--sp-5, 12px); cursor: pointer;
+    display: flex; align-items: center; gap: 9px;
+    transition: background .12s, border-color .12s;
+  }
+  .zone:hover { background: var(--c-bg-hover, #1c2430); border-color: var(--c-accent, #ff8a3d); }
+  .zone:active { background: var(--c-bg-zone-active, #223040); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .dot.ok { background: var(--c-ok, #2ea043); }
+  .dot.bad { background: var(--c-danger-alt, #da3633); }
+  .zname {
+    flex: 1; font-size:var(--fs-12p5, 12.5px); color: var(--c-text-2, #c9d1d9); line-height: 1.3;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .zid { font-size:var(--fs-11, 11px); color: var(--c-line-3, #484f58); flex-shrink: 0; }
+
+  #status {
+    height: 30px; background: var(--c-bg-side, #10151c); border-top: 1px solid var(--c-line-1, #21262d);
+    display: flex; align-items: center; padding: 0 var(--sp-7, 16px);
+    font-size:var(--fs-11p5, 11.5px); color: var(--c-text-4, #6e7681);
+  }
+  #status b { color: var(--c-info, #58a6ff); font-weight: 400; }
+
+  #list::-webkit-scrollbar, #areas::-webkit-scrollbar { width: 9px; }
+  #list::-webkit-scrollbar-thumb, #areas::-webkit-scrollbar-thumb {
+    background: var(--c-line-2, #30363d); border-radius: var(--r-3, 5px);
+  }
+  #list::-webkit-scrollbar-thumb:hover { background: var(--c-line-3, #484f58); }
+
+  #loading {
+    position: fixed; inset: 0; background: var(--c-bg-0, #0d1117);
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: var(--sp-6, 14px); font-size:var(--fs-md, 13px); color: var(--c-text-3, #8b949e);
+  }
+  .spin {
+    width: 26px; height: 26px; border: 2.5px solid var(--c-line-1, #21262d);
+    border-top-color: var(--c-accent, #ff8a3d); border-radius: 50%;
+    animation: sp .8s linear infinite;
+  }
+  @keyframes sp { to { transform: rotate(360deg); } }
+/* ================= 二次确认弹窗（深色主题，居中于启动器） ================= */
+#dlgMask {
+  position: fixed; inset: 0; z-index: 120;
+  background: rgba(var(--c-scrim-rgb), .62);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity .16s cubic-bezier(.22,.61,.36,1);
+}
+#dlgMask.on { opacity: 1; pointer-events: auto; }
+
+#dlg {
+  width: 340px; padding: var(--sp-8, 20px) 22px var(--sp-7, 16px);
+  background: var(--c-bg-2, #161b22); border: 1px solid var(--c-line-card, #2b333d); border-radius: var(--r-2, 12px);
+  box-shadow:var(--shadow-4, 0 20px 52px rgba(var(--c-black-rgb), .62));
+  transform: translateY(-6px) scale(.98);
+  transition: transform .18s cubic-bezier(.22,.61,.36,1);
+}
+#dlgMask.on #dlg { transform: none; }
+
+#dlg .tt { font-size:var(--fs-13p5, 13.5px); font-weight: 600; color: var(--c-text-1, #e6edf3); margin-bottom: var(--sp-4, 10px); }
+#dlg .ms { font-size:var(--fs-12p5, 12.5px); line-height: 1.75; color: var(--c-text-7, #99a3ae); }
+#dlg .bt { display: flex; justify-content: flex-end; gap: var(--sp-4, 10px); margin-top: var(--sp-8, 20px); }
+#dlg .b {
+  min-width: 74px; height: 32px; padding: 0 var(--sp-6, 14px); border-radius: var(--r-4, 7px);
+  display: flex; align-items: center; justify-content: center;
+  font-size:var(--fs-12p5, 12.5px); cursor: pointer;
+  border: 1px solid var(--c-line-2, #30363d); background: var(--c-bg-dlg-input, #1c232c); color: var(--c-text-2, #c9d1d9);
+  transition: background .16s, border-color .16s, color .16s;
+}
+#dlg .b:hover { background: var(--c-bg-dlg-hover, #232b35); border-color: var(--c-line-dlg, #3d444d); }
+#dlg .b.ok { background: var(--c-danger-press, #c9382f); border-color: var(--c-danger-press, #c9382f); color: var(--c-white, #fff); }
+#dlg .b.ok:hover { background: var(--c-danger-hover, #d94339); border-color: var(--c-danger-hover, #d94339); }
+
+/* ================= 设置面板（对齐 EasyLauncher 的设置项） ================= */
+
+#setMask {
+  position: fixed; inset: 0; background: rgba(var(--c-black-rgb), .55);
+  display: none; align-items: center; justify-content: center; z-index: 90;
+}
+#setMask.on { display: flex; }
+
+#setWin {
+  width: 520px; height: 470px; display: flex; flex-direction: column;
+  background: var(--c-bg-2, #161b22); border: 1px solid var(--c-line-2, #30363d); border-radius: var(--r-2, 12px);
+  box-shadow:var(--shadow-3, 0 18px 48px rgba(var(--c-black-rgb), .6)); overflow: hidden;
+}
+#setHead {
+  height: 46px; display: flex; align-items: center; padding: 0 var(--sp-7, 16px);
+  border-bottom: 1px solid var(--c-line-1, #21262d); flex-shrink: 0;
+}
+#setHead .t { font-size:var(--fs-14, 14px); font-weight: 600; color: var(--c-text-1, #e6edf3); }
+#setClose {
+  margin-left: auto; width: 26px; height: 26px; border-radius: var(--r-1, 6px);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--c-text-3, #8b949e); cursor: pointer; font-size:var(--fs-lg, 17px); line-height: 1;
+}
+#setClose:hover { background: var(--c-line-1, #21262d); color: var(--c-text-1, #e6edf3); }
+
+#setBody { overflow-y: auto; padding: var(--sp-5, 12px) var(--sp-6, 14px) var(--sp-7, 16px); flex: 1; }
+#setFoot {
+  flex-shrink: 0; display: flex; justify-content: flex-end;
+  padding: var(--sp-4, 10px) var(--sp-6, 14px); border-top: 1px solid var(--c-line-1, #21262d); background: var(--c-bg-footer, #12171e);
+}
+#setBody::-webkit-scrollbar { width: 9px; }
+#setBody::-webkit-scrollbar-thumb { background: var(--c-line-2, #30363d); border-radius: var(--r-3, 5px); }
+
+.sec { border: 1px solid var(--c-line-1, #21262d); border-radius: var(--r-5, 9px); margin-bottom: 9px; background: var(--c-bg-3, #10161d); }
+.sec > summary {
+  list-style: none; cursor: pointer; padding: 11px var(--sp-6, 14px);
+  font-size:var(--fs-md, 13px); color: var(--c-text-2, #c9d1d9); display: flex; align-items: center;
+}
+.sec > summary::-webkit-details-marker { display: none; }
+.sec > summary:after {
+  content: "⌄"; margin-left: auto; color: var(--c-text-4, #6e7681); font-size:var(--fs-15, 15px);
+  transition: transform .15s;
+}
+.sec[open] > summary:after { transform: rotate(180deg); }
+.sec[open] > summary { color: var(--c-accent-2, #ffb648); }
+
+.sec .box { padding: 2px var(--sp-6, 14px) var(--sp-5, 12px); }
+.row {
+  display: flex; align-items: center; gap: var(--sp-4, 10px);
+  padding: 7px 0; border-top: 1px solid var(--c-line-soft, #1b222b);
+  font-size:var(--fs-12p5, 12.5px); color: var(--c-text-2-alt, #adbac7);
+}
+.sec .box .row:first-child { border-top: 0; }
+.row > span:first-child { flex: 1; }
+.row select, .row input[type=number], .row input[type=text] {
+  background: var(--c-bg-0, #0d1117); color: var(--c-text-1, #e6edf3); border: 1px solid var(--c-line-2, #30363d);
+  border-radius: var(--r-1, 6px); padding: var(--sp-1, 4px) 7px; font-family: inherit; font-size:var(--fs-sm, 12px);
+  min-width: 104px; outline: none;
+}
+.row select:focus, .row input:focus { border-color: var(--c-accent, #ff8a3d); }
+.row input[type=checkbox] {
+  appearance: none; width: 34px; height: 18px; border-radius: 999px;
+  background: var(--c-line-2, #30363d); position: relative; cursor: pointer; transition: background .15s;
+  flex-shrink: 0; outline: none;
+}
+.row input[type=checkbox]:after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+  border-radius: 50%; background: var(--c-text-3, #8b949e); transition: all .15s;
+}
+.row input[type=checkbox]:checked { background: var(--c-accent-deep, #f2762a); }
+.row input[type=checkbox]:checked:after { left: 18px; background: var(--c-white, #fff); }
+.row.todo { opacity: .55; }
+.tag {
+  font-size:var(--fs-10, 10px); padding: 1px var(--sp-2, 6px); border-radius: 999px;
+  background: var(--c-line-1, #21262d); color: var(--c-text-4, #6e7681); margin-left: var(--sp-2, 6px);
+}
+.btn {
+  background: var(--c-line-1, #21262d); color: var(--c-text-2, #c9d1d9); border: 1px solid var(--c-line-2, #30363d);
+  border-radius: var(--r-4, 7px); padding: 5px var(--sp-5, 12px); font-size:var(--fs-sm, 12px); cursor: pointer;
+  font-family: inherit;
+}
+.btn:hover { background: var(--c-line-2-alt, #2d333b); border-color: var(--c-line-3, #484f58); }
+.btn.pri { background: linear-gradient(90deg,var(--c-accent, #ff8a3d),var(--c-accent-2, #ffb648)); color: var(--c-bg-0, #0d1117); border: 0; font-weight: 600; }
+.acts { display: flex; gap: var(--sp-3, 8px); padding-top: var(--sp-4, 10px); }
+.kv { display: flex; font-size:var(--fs-sm, 12px); color: var(--c-text-2-alt, #adbac7); padding: var(--sp-1, 4px) 0; }
+.kv b { width: 88px; color: var(--c-text-4, #6e7681); font-weight: 400; flex-shrink: 0; }
+.note { font-size:var(--fs-11p5, 11.5px); color: var(--c-text-4, #6e7681); line-height: 1.7; margin: var(--sp-2, 6px) 0 0; }
+.shortcut {
+  display: flex; align-items: center; gap: var(--sp-3, 8px); padding: var(--sp-2, 6px) 0;
+  border-top: 1px solid var(--c-line-soft, #1b222b); font-size:var(--fs-12p5, 12.5px); color: var(--c-text-2-alt, #adbac7);
+}
+.shortcut:first-child { border-top: 0; }
+.shortcut > span:first-child { flex: 1; }
+.key {
+  min-width: 96px; text-align: center; padding: 3px 9px; border-radius: var(--r-1, 6px);
+  border: 1px solid var(--c-line-2, #30363d); background: var(--c-bg-0, #0d1117); color: var(--c-text-1, #e6edf3);
+  font-size:var(--fs-11p5, 11.5px); cursor: pointer;
+}
+.key:hover { border-color: var(--c-accent, #ff8a3d); color: var(--c-accent-2, #ffb648); }
+
+</style>
+</head>
+<body>
+
+<div id="top">
+  <div id="logo">火影忍者 ONLINE</div>
+  <div id="sub">选择区服</div>
+  <div id="acct">
+    <div id="chips"></div>
+    <span id="add" onclick="addAccount()" title="添加一个 QQ 账号">+ 添加账号</span>
+  </div>
+  <div id="wctl">
+    <span class="wc" data-wc="min" title="最小化">
+      <svg width="13" height="13" viewBox="0 0 10 10"><rect x="1" y="4.4" width="8" height="1.2" fill="currentColor"/></svg>
+    </span>
+    <span class="wc" data-wc="max" title="最大化">
+      <svg width="13" height="13" viewBox="0 0 10 10"><rect x="1.4" y="1.4" width="7.2" height="7.2" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
+    </span>
+    <span class="wc close" data-wc="close" title="关闭">
+      <svg width="13" height="13" viewBox="0 0 10 10"><path d="M1.6 1.6 L8.4 8.4 M8.4 1.6 L1.6 8.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    </span>
+  </div>
+</div>
+
+<div id="body">
+  <div id="side">
+    <div id="areas"></div>
+    <div id="sideSet" title="设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V22a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H2a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 3.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H8a1.7 1.7 0 0 0 1-1.5V2a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V8a1.7 1.7 0 0 0 1.5 1H22a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path>
+      </svg>
+      设置
+    </div>
+  </div>
+  <div id="main">
+    <div id="searchbar">
+      <input id="q" placeholder="输入区号或区名搜索，回车进入第一个结果">
+      <div id="count"></div>
+    </div>
+    <div id="list"></div>
+    <div id="status">
+      <span>共 <b id="tot">0</b> 个区服 · 点卡片直接进</span>
+    </div>
+  </div>
+</div>
+
+<div id="loading"><div class="spin"></div><div>正在读取区服列表…</div></div>
+
+<!-- 通用二次确认弹窗 -->
+<div id="dlgMask">
+  <div id="dlg">
+    <div class="tt" id="dlgT">确认</div>
+    <div class="ms" id="dlgM"></div>
+    <div class="bt">
+      <span class="b" id="dlgNo">取消</span>
+      <span class="b ok" id="dlgYes">确定</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== 设置入口（左下角） ===================== -->
+<div id="setMask">
+  <div id="setWin">
+    <div id="setHead">
+      <span class="t">设置</span>
+      <span id="setClose" title="关闭">×</span>
+    </div>
+    <div id="setBody">
+
+      <details class="sec" id="secPref">
+        <summary>偏好设置</summary>
+        <div class="box">
+          <label class="row"><span>主题跟随系统</span><input type="checkbox" data-k="followSystem"></label>
+          <label class="row"><span>外观模式</span>
+            <select data-k="theme"><option value="dark">深色</option><option value="light">浅色</option><option value="system">跟随系统</option></select>
+          </label>
+          <label class="row"><span>游戏入口</span>
+            <select data-k="gameEntry"><option value="qqgame">QQ 游戏</option><option value="official">游戏官网</option></select>
+          </label>
+          <label class="row"><span>标签栏位置</span>
+            <select data-k="tabDisplayMode"><option value="taskbar">顶栏</option><option value="sidebar">侧栏</option></select>
+          </label>
+          <label class="row"><span>Flash 内核</span>
+            <select data-k="flashChoice"><option value="system">内置 34</option><option value="bundled">内置 32</option></select>
+          </label>
+          <label class="row"><span>游戏画质</span>
+            <select data-k="flashQuality"><option value="high">高</option><option value="medium">中</option><option value="low">低</option></select>
+          </label>
+          <label class="row"><span>渲染分辨率</span>
+            <select data-k="renderWidth"><option value="auto">默认</option><option value="1920">1920 × 1080</option><option value="1600">1600 × 900</option></select>
+          </label>
+          <label class="row"><span>游戏渲染密度</span>
+            <select data-k="gameRenderDensity"><option value="auto">不锁定</option><option value="1">1×</option><option value="custom">自定义</option></select>
+          </label>
+          <label class="row"><span>奥义视频优化</span><input type="checkbox" data-k="h264Cache"></label>
+          <label class="row"><span>强制启用 GPU</span><input type="checkbox" data-k="forceGpu"></label>
+          <label class="row"><span>软件渲染（兼容模式）</span><input type="checkbox" data-k="softwareRender"></label>
+        </div>
+      </details>
+
+      <details class="sec" id="secAssist">
+        <summary>辅助功能</summary>
+        <div class="box">
+          <label class="row"><span>变速设置</span>
+            <select data-k="speedMode"><option value="global">统一控制</option><option value="tab">标签页单独控制</option></select>
+          </label>
+          <label class="row"><span>1 倍 / 目标倍率切换</span>
+            <input type="number" step="0.5" min="0.5" max="20" data-k="speedToggleRate" style="min-width:74px">
+          </label>
+          <label class="row todo"><span>自动日常<span class="tag">待接入</span></span><input type="checkbox" data-k="dailyTasks"></label>
+          <label class="row todo"><span>喵问答辅助<span class="tag">待接入</span></span><input type="checkbox" data-k="meowQuizAssist"></label>
+          <label class="row todo"><span>邮箱辅助<span class="tag">待接入</span></span><input type="checkbox" data-k="mailAssist"></label>
+          <label class="row todo"><span>碎片明细<span class="tag">待接入</span></span><input type="checkbox" data-k="fragmentDetails"></label>
+          <label class="row todo"><span>技能说明滚动<span class="tag">待接入</span></span><input type="checkbox" data-k="skillTooltipScroll"></label>
+          <label class="row todo"><span>战力变动详情<span class="tag">待接入</span></span><input type="checkbox" data-k="combatChangeDetails"></label>
+          <label class="row todo"><span>时装筛选<span class="tag">待接入</span></span><input type="checkbox" data-k="fashionFilters"></label>
+          <label class="row todo"><span>忍者培养、协助、密卷辅助功能<span class="tag">待接入</span></span><input type="checkbox" data-k="assistLevels"></label>
+          <label class="row todo"><span>屏蔽其他玩家<span class="tag">待接入</span></span><input type="checkbox" data-k="isolateMapPlayers"></label>
+          <label class="row todo"><span>八门遁甲自动修炼<span class="tag">待接入</span></span><input type="checkbox" data-k="autoEightGates"></label>
+          <label class="row todo"><span>一键达摩<span class="tag">待接入</span></span><input type="checkbox" data-k="autoDamo"></label>
+          <label class="row todo"><span>忍者拼图一键完成<span class="tag">待接入</span></span><input type="checkbox" data-k="autoNinjaJigsaw"></label>
+          <label class="row todo"><span>任务总动员辅助<span class="tag">待接入</span></span><input type="checkbox" data-k="missionCardsAssist"></label>
+          <label class="row todo"><span>商人体力药水自动购买<span class="tag">待接入</span></span><input type="checkbox" data-k="autoMerchantPotions"></label>
+          <label class="row todo"><span>杂货屋自动购买<span class="tag">待接入</span></span><input type="checkbox" data-k="shopAutoPurchase"></label>
+          <label class="row todo"><span>自动报名进入仙界战场 / 竞技场<span class="tag">待接入</span></span><input type="checkbox" data-k="autoFairyActivity"></label>
+          <label class="row todo"><span>领取在线礼包<span class="tag">待接入</span></span><input type="checkbox" data-k="autoOnlineGifts"></label>
+          <label class="row todo"><span>自动领取节日礼包<span class="tag">待接入</span></span><input type="checkbox" data-k="autoFestivalGifts"></label>
+          <label class="row"><span>记录体力药水</span><input type="checkbox" data-k="recordPotionGains"></label>
+          <label class="row"><span>鼠标记忆<span class="tag">待接入</span></span><input type="checkbox" data-k="operationRecording"></label>
+          <label class="row todo"><span>Easy++ 模式（已停用，请关闭）</span><input type="checkbox" data-k="easyPlusPlusMode"></label>
+        </div>
+      </details>
+
+      <details class="sec" id="secKeys">
+        <summary>快捷键</summary>
+        <div class="box">
+          <div id="keyList"></div>
+          <div class="acts"><button class="btn" id="keyReset" type="button">恢复默认</button></div>
+          <p class="note">点右侧按键框后按下组合键即可改绑；「关标签」的绑定已按要求取消，可在这里重新指定。</p>
+        </div>
+      </details>
+
+      <details class="sec" id="secLocal">
+        <summary>本地设置</summary>
+        <div class="box">
+          <div class="kv"><b>数据目录</b><span id="dataPath">—</span></div>
+          <div class="kv"><b>账号数</b><span id="acctCount">—</span></div>
+          <div class="kv"><b>配置文件</b><span>settings.json</span></div>
+          <div class="acts">
+            <button class="btn" id="btnOpenData" type="button">打开数据目录</button>
+            <button class="btn" id="btnClearCache" type="button">清理浏览器缓存</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="sec" id="secAbout">
+        <summary>关于作者</summary>
+        <div class="box">
+          <div class="kv"><b>启动器</b><span>ALauncher（自用复刻版）</span></div>
+          <div class="kv"><b>参考项目</b><span>EasyLauncher / 360 游戏大厅</span></div>
+          <div class="kv"><b>变速内核</b><span>EasyLauncher clock.c + MinHook v1.3.4</span></div>
+          <div class="kv"><b>Flash 宿主</b><span>IE ActiveX（Flash.ocx）</span></div>
+        </div>
+      </details>
+
+      <details class="sec" id="secNotice">
+        <summary>使用声明</summary>
+        <div class="box">
+          <p class="note">
+            本程序仅供个人学习研究使用，请勿用于商业用途。<br>
+            变速、辅助等功能由客户端修改本地计时/内存实现，与游戏服务器无关；<br>
+            使用任何第三方工具均可能违反游戏的用户协议，存在账号风险，请自行判断并承担后果。<br>
+            程序不会上传任何账号信息，账号密码均由你在官方页面中自行输入。
+          </p>
+        </div>
+      </details>
+
+    </div>
+    <div id="setFoot">
+      <button class="btn pri" id="setSave" type="button">保存设置</button>
+    </div>
+  </div>
+</div>
+
+
+
+<script>
+var RAW = window.__RAW__ || {};
+var UIN = window.__UIN__ || "";
+
+// 解析成数组
+var ALL = [];
+for (var k in RAW) {
+  var v = RAW[k];
+  if (!v || !v.sServerName) continue;
+  ALL.push({
+    id: k,
+    name: String(v.sServerName),
+    status: String(v.sServerStatus === undefined ? "" : v.sServerStatus),
+    union: String(v.unionFlag || "0")
+  });
+}
+
+function num(name) {
+  var m = name.match(/(\d+)/);
+  return m ? parseInt(m[1], 10) : 0;
+}
+function group(name) {
+  if (name.indexOf("联盟") === 0) return "联盟";
+  if (name.indexOf("公测") === 0) return "公测";
+  return "正式";          // 原来的"其他"：1区、2区…这类正式服
+}
+
+// 按大区分组
+var GROUPS = {};
+for (var i = 0; i < ALL.length; i++) {
+  var g = group(ALL[i].name);
+  if (!GROUPS[g]) GROUPS[g] = [];
+  GROUPS[g].push(ALL[i]);
+}
+for (var g in GROUPS) {
+  GROUPS[g].sort(function (a, b) { return num(a.name) - num(b.name); });
+}
+
+var curGroup = "公测";
+var curList = [];
+
+function renderAreas() {
+  var box = document.getElementById("areas");
+  var html = "";
+  var order = ["公测", "联盟", "正式"];
+  for (var i = 0; i < order.length; i++) {
+    var g = order[i];
+    if (!GROUPS[g]) continue;
+    html += '<div class="area' + (g === curGroup ? " on" : "") +
+            '" data-g="' + g + '">' + g +
+            '<span class="n">' + GROUPS[g].length + '</span></div>';
+  }
+  box.innerHTML = html;
+  var els = box.getElementsByClassName("area");
+  for (var j = 0; j < els.length; j++) {
+    els[j].onclick = function () {
+      curGroup = this.getAttribute("data-g");
+      document.getElementById("q").value = "";
+      renderAreas();
+      renderList("");
+    };
+  }
+}
+
+function renderList(key) {
+  var list = document.getElementById("list");
+  key = (key || "").trim();
+  curList = [];
+
+  // 只搜索当前选中的大区；区号/区名都支持
+  var src = GROUPS[curGroup] || [];
+  var lower = key.toLowerCase();
+  for (var i = 0; i < src.length; i++) {
+    if (!key || src[i].name.indexOf(key) >= 0 || src[i].id === key
+        || src[i].name.toLowerCase().indexOf(lower) >= 0) curList.push(src[i]);
+  }
+
+  var html = "";
+  for (var j = 0; j < curList.length; j++) {
+    var z = curList[j];
+    var ok = (z.status === "1" || z.status === "");
+    html += '<div class="zone" data-i="' + j + '">' +
+              '<span class="dot ' + (ok ? "ok" : "bad") + '"></span>' +
+              '<span class="zname">' + z.name + '</span>' +
+              '<span class="zid">' + z.id + '</span>' +
+            '</div>';
+  }
+  list.innerHTML = html || '<div style="color:var(--c-text-4, #6e7681);font-size:var(--fs-md, 13px)">没有匹配的区服</div>';
+
+  var els = list.getElementsByClassName("zone");
+  for (var m = 0; m < els.length; m++) {
+    els[m].onclick = function (ev) {
+      var z = curList[parseInt(this.getAttribute("data-i"), 10)];
+      enter(z);
+    };
+  }
+
+  document.getElementById("count").textContent = curList.length + " 个";
+  document.getElementById("tot").textContent = ALL.length;
+}
+
+// ===== 账号 =====
+var ACCTS = window.__ACCTS__ || [];
+var CUR = window.__CUR__ || "";
+
+function renderAccts() {
+  var box = document.getElementById("chips");
+  var html = "";
+  for (var i = 0; i < ACCTS.length; i++) {
+    var a = ACCTS[i];
+    var on = (a.id === CUR);
+    var label = a.nick || a.uin || ("账号 " + (i + 1));
+    var bx = '<span class="bx out" data-out="1" title="删除该账号标签">×</span>';
+    html += '<div class="acct' + (on ? " on" : "") + '" data-id="' + a.id + '"' +
+            ' title="' + (a.uin ? ("QQ " + a.uin) : "未登录") + '">' +
+            '<span class="nm">' + label + '</span>' + bx + '</div>';
+  }
+  box.innerHTML = html;
+  var els = box.getElementsByClassName("acct");
+  for (var j = 0; j < els.length; j++) {
+    els[j].onclick = function (ev) {
+      if (_suppressClick) return;
+      var t = ev && ev.target;
+      var id = this.getAttribute("data-id");
+      if (t && t.getAttribute("data-out")) { logoutAccount(id); return; }
+      if (id === CUR) return;
+      document.getElementById("status").innerHTML = "正在切换账号…";
+      post({ action: "select", id: id });
+    };
+
+    // 拖拽排序：自己跟鼠标走（HTML5 的 drag 事件在 WebView2 里不好使）
+    els[j].onmousedown = function (ev) {
+      if (ev.button !== 0) return;
+      var t = ev.target;
+      if (t && t.getAttribute("data-out")) return;
+      _dragFrom = this.getAttribute("data-id");
+      _dragX = ev.clientX;
+      _dragging = false;
+    };
+  }
+}
+
+var _dragFrom = "", _dragX = 0, _dragging = false, _suppressClick = false;
+
+// 把 from 插到 to 的位置，然后通知后端存盘
+function chipAt(x, y) {
+  var el = document.elementFromPoint(x, y);
+  while (el) {
+    if (el.className && ("" + el.className).indexOf("acct") >= 0 && el.getAttribute("data-id")) return el;
+    el = el.parentNode;
+  }
+  return null;
+}
+
+function clearDropMarks() {
+  var box = document.getElementById("chips");
+  if (!box) return;
+  var ks = box.getElementsByClassName("acct");
+  for (var i = 0; i < ks.length; i++) ks[i].classList.remove("dragging", "drop");
+}
+
+document.addEventListener("mousemove", function (ev) {
+  if (!_dragFrom) return;
+  if (!_dragging && Math.abs(ev.clientX - _dragX) < 6) return;
+  if (!_dragging) {
+    _dragging = true;
+    var box = document.getElementById("chips");
+    var ks = box ? box.getElementsByClassName("acct") : [];
+    for (var i = 0; i < ks.length; i++)
+      if (ks[i].getAttribute("data-id") === _dragFrom) ks[i].classList.add("dragging");
+  }
+  var over = chipAt(ev.clientX, ev.clientY);
+  var b2 = document.getElementById("chips");
+  var ks2 = b2 ? b2.getElementsByClassName("acct") : [];
+  for (var k = 0; k < ks2.length; k++) {
+    var hit = (ks2[k] === over) && ks2[k].getAttribute("data-id") !== _dragFrom;
+    if (hit) ks2[k].classList.add("drop"); else ks2[k].classList.remove("drop");
+  }
+});
+
+document.addEventListener("mouseup", function (ev) {
+  if (_dragFrom && _dragging) {
+    var over = chipAt(ev.clientX, ev.clientY);
+    var from = _dragFrom;
+    _dragFrom = ""; _dragging = false;
+    clearDropMarks();
+    if (over && over.getAttribute("data-id") !== from) moveAcct(from, over.getAttribute("data-id"));
+    _suppressClick = true;
+    setTimeout(function () { _suppressClick = false; }, 120);
+    return;
+  }
+  _dragFrom = ""; _dragging = false;
+  clearDropMarks();
+});
+
+function moveAcct(from, to) {
+  var ids = [], map = {};
+  for (var i = 0; i < ACCTS.length; i++) { ids.push(ACCTS[i].id); map[ACCTS[i].id] = ACCTS[i]; }
+  var fi = ids.indexOf(from), ti = ids.indexOf(to);
+  if (fi < 0 || ti < 0) return;
+  ids.splice(ti, 0, ids.splice(fi, 1)[0]);
+  var arr = [];
+  for (var k = 0; k < ids.length; k++) arr.push(map[ids[k]]);
+  ACCTS = arr;
+  renderAccts();
+  post({ action: "reorder", ids: ids.join(",") });
+}
+
+// ===================== 二次确认弹窗 =====================
+var _dlgOk = null;
+
+function askConfirm(title, msg, okText, okStyle, onOk) {
+  document.getElementById("dlgT").innerHTML = title;
+  document.getElementById("dlgM").innerHTML = msg;
+  var yes = document.getElementById("dlgYes");
+  yes.innerHTML = okText || "确定";
+  yes.className = "b ok" + (okStyle ? " " + okStyle : "");
+  _dlgOk = onOk || null;
+  document.getElementById("dlgMask").classList.add("on");
+}
+
+function closeDlg() {
+  document.getElementById("dlgMask").classList.remove("on");
+  _dlgOk = null;
+}
+
+(function () {
+  var mask = document.getElementById("dlgMask");
+  if (!mask) return;
+  document.getElementById("dlgNo").onclick = function (ev) { ev.stopPropagation(); closeDlg(); };
+  document.getElementById("dlgYes").onclick = function (ev) {
+    ev.stopPropagation();
+    var f = _dlgOk;
+    closeDlg();
+    if (f) f();
+  };
+  mask.onclick = function (ev) { if (ev.target === mask) closeDlg(); };
+  document.addEventListener("keydown", function (ev) {
+    if (!mask.classList.contains("on")) return;
+    if (ev.key === "Escape") { ev.preventDefault(); closeDlg(); }
+    else if (ev.key === "Enter") { ev.preventDefault(); document.getElementById("dlgYes").click(); }
+  });
+})();
+
+function logoutAccount(id) {
+  askConfirm("删除账号标签",
+             "登录态会一并清空，下次使用该账号需要重新登录。<br>这个账号标签会从列表里移除。",
+             "删除", "", function () {
+    document.getElementById("status").innerHTML = "正在删除账号…";
+    post({ action: "remove", id: id || "" });
+  });
+}
+
+function addAccount() {
+  post({ action: "add" });
+}
+
+function post(obj) {
+  if (window.chrome && window.chrome.webview)
+    window.chrome.webview.postMessage(JSON.stringify(obj));
+}
+
+// ===================== 窗口按钮（最小化 / 最大化 / 关闭） =====================
+(function () {
+  var bar = document.getElementById("wctl");
+  if (!bar) return;
+  bar.addEventListener("mousedown", function (ev) { ev.stopPropagation(); });
+  bar.addEventListener("click", function (ev) {
+    var el = ev.target;
+    while (el && el !== bar && !el.getAttribute("data-wc")) el = el.parentNode;
+    if (!el || !el.getAttribute || !el.getAttribute("data-wc")) return;
+    var k = el.getAttribute("data-wc");
+    if (k === "min") post({ action: "wmin" });
+    else if (k === "max") post({ action: "wmax" });
+    else if (k === "close") askConfirm("退出启动器",
+      "确定要关闭火影忍者 Online 启动器吗？<br>已打开的游戏标签会一起关闭。",
+      "退出", "", function () { post({ action: "wclose" }); });
+  });
+})();
+
+// 顶栏空白处按住可拖窗口；双击最大化/还原
+(function () {
+  var top = document.getElementById("top");
+  if (!top) return;
+  var downX = 0, downY = 0, moved = false;
+  top.addEventListener("mousedown", function (ev) {
+    if (ev.button !== 0) return;
+    var el = ev.target;
+    // 账号胶囊、添加账号、窗口按钮都不算拖拽区
+    while (el && el !== top) {
+      if (el.id === "acct" || el.id === "wctl" || el.id === "add") return;
+      if (el.className && ("" + el.className).indexOf("acct") >= 0) return;
+      el = el.parentNode;
+    }
+    downX = ev.clientX; downY = ev.clientY; moved = false;
+    post({ action: "drag" });
+  });
+  top.addEventListener("dblclick", function (ev) {
+    var el = ev.target;
+    while (el && el !== top) {
+      if (el.id === "acct" || el.id === "wctl" || el.id === "add") return;
+      if (el.className && ("" + el.className).indexOf("acct") >= 0) return;
+      el = el.parentNode;
+    }
+    post({ action: "wmax" });
+  });
+})();
+
+// ===================== 设置面板逻辑 =====================
+var DEF_SETTINGS = {
+  followSystem: false, theme: "dark", gameEntry: "qqgame", tabDisplayMode: "taskbar",
+  flashChoice: "system", flashQuality: "high", renderWidth: "auto", gameRenderDensity: "auto",
+  h264Cache: true, forceGpu: false, softwareRender: false,
+  speedMode: "global", speedToggleRate: 10,
+  dailyTasks: false, meowQuizAssist: false, mailAssist: false, fragmentDetails: false,
+  skillTooltipScroll: false, combatChangeDetails: false, fashionFilters: false,
+  assistLevels: false, isolateMapPlayers: false, autoEightGates: false, autoDamo: false,
+  autoNinjaJigsaw: false, missionCardsAssist: false, autoMerchantPotions: false,
+  shopAutoPurchase: false, autoFairyActivity: false, autoOnlineGifts: false,
+  autoFestivalGifts: false, recordPotionGains: false, operationRecording: false,
+  easyPlusPlusMode: false
+};
+
+var SETTINGS = window.__SETTINGS__ || {};
+(function () { for (var k in DEF_SETTINGS) if (!(k in SETTINGS)) SETTINGS[k] = DEF_SETTINGS[k]; })();
+
+// 这些快捷键被永久锁死：界面上不显示可编辑框，保存时也强制清空，
+// 避免"按一下 ESC 就把游戏窗口/标签弄没了"这类不可撤销的误操作。
+var SHORTCUT_LOCKED = { escape: true, closeTab: true, closeWindow: true };
+
+var SHORTCUTS = [
+  ["speedToggle", "切换倍率", "Space"],
+  ["bossKey", "老板键", "Ctrl+Alt+H"],
+  ["tabSidebar", "标签侧栏", "Alt+L"],
+  ["account", "账号", "Alt+A"],
+  ["nextTab", "下一个标签", "Ctrl+Tab"],
+  ["prevTab", "上一个标签", "Ctrl+Shift+Tab"],
+  ["newTab", "新建标签", "Ctrl+T"],
+  ["closeTab", "关闭标签", ""],
+  ["fullscreen", "全屏", "F11"],
+  ["refresh", "刷新", "F5"],
+  ["refreshAlt", "刷新（备用）", "Ctrl+R"],
+  ["mute", "静音", "Alt+M"],
+  ["more", "更多", "Alt+S"],
+  ["escape", "分层关闭", ""],          // 已解绑并锁死：不支持任何按键，见 SHORTCUT_LOCKED
+  ["closeWindow", "关闭窗口", ""]      // 同样解绑锁死：不允许把"关窗口"绑到任何键上
+];
+
+function fillSettings() {
+  var box = document.getElementById("setBody");
+  var els = box.querySelectorAll("[data-k]");
+  for (var i = 0; i < els.length; i++) {
+    var el = els[i], k = el.getAttribute("data-k");
+    var v = SETTINGS[k];
+    if (el.type === "checkbox") el.checked = !!v;
+    else el.value = (v === undefined || v === null) ? "" : v;
+  }
+  document.getElementById("acctCount").textContent = ACCTS.length + " 个";
+}
+
+function collectSettings() {
+  var box = document.getElementById("setBody");
+  var els = box.querySelectorAll("[data-k]");
+  for (var i = 0; i < els.length; i++) {
+    var el = els[i], k = el.getAttribute("data-k");
+    if (el.type === "checkbox") SETTINGS[k] = el.checked;
+    else if (el.type === "number") SETTINGS[k] = parseFloat(el.value) || DEF_SETTINGS[k];
+    else SETTINGS[k] = el.value;
+  }
+}
+
+function renderKeys() {
+  var box = document.getElementById("keyList");
+  var html = "";
+  for (var i = 0; i < SHORTCUTS.length; i++) {
+    var sk = SHORTCUTS[i];
+    var locked = !!SHORTCUT_LOCKED[sk[0]];
+    var v = locked ? "" : (SETTINGS["key_" + sk[0]] !== undefined ? SETTINGS["key_" + sk[0]] : sk[2]);
+    html += '<div class="shortcut"><span>' + sk[1] + '</span>' +
+            (locked
+              ? '<span class="key locked" title="已永久解绑，防止误关窗口">已禁用</span>'
+              : '<span class="key" data-kk="' + sk[0] + '">' + (v ? v : "未绑定") + '</span>') +
+            '</div>';
+  }
+  box.innerHTML = html;
+  var ks = box.getElementsByClassName("key");
+  for (var j = 0; j < ks.length; j++) {
+    if (!ks[j].getAttribute("data-kk")) continue;   // 锁死项不响应点击
+    ks[j].onclick = function () {
+      var id = this.getAttribute("data-kk");
+      this.textContent = "按下按键…";
+      this.setAttribute("data-wait", "1");
+      _recording = { el: this, id: id };
+    };
+  }
+}
+
+var _recording = null;
+
+document.addEventListener("keydown", function (ev) {
+  if (!_recording) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  var parts = [];
+  if (ev.ctrlKey) parts.push("Ctrl");
+  if (ev.altKey) parts.push("Alt");
+  if (ev.shiftKey) parts.push("Shift");
+  var k = ev.key;
+  if (k === "Control" || k === "Alt" || k === "Shift" || k === "Meta") return;
+  if (k === " ") k = "Space";
+  if (k.length === 1) k = k.toUpperCase();
+  parts.push(k);
+  var combo = parts.join("+");
+  SETTINGS["key_" + _recording.id] = combo;
+  _recording.el.textContent = combo;
+  _recording = null;
+}, true);
+
+function openSettings() {
+  fillSettings();
+  renderKeys();
+  document.getElementById("setMask").classList.add("on");
+}
+function closeSettings() {
+  document.getElementById("setMask").classList.remove("on");
+}
+
+function saveSettings() {
+  collectSettings();
+  // 把还没改过的快捷键也一并落盘，保证配置文件内容完整
+  for (var i = 0; i < SHORTCUTS.length; i++) {
+    var k = "key_" + SHORTCUTS[i][0];
+    if (SHORTCUT_LOCKED[SHORTCUTS[i][0]]) { SETTINGS[k] = ""; continue; }
+    if (SETTINGS[k] === undefined) SETTINGS[k] = SHORTCUTS[i][2];
+  }
+  // 用 base64 传，避免 JSON 里的引号在简易解析里被截断
+  var raw = JSON.stringify(SETTINGS);
+  var b64 = btoa(unescape(encodeURIComponent(raw)));
+  post({ action: "settings", b64: b64 });
+  document.getElementById("status").innerHTML = '<span style="color:var(--c-ok-light, #3fb950)">设置已保存</span>';
+  closeSettings();
+}
+
+document.getElementById("setClose").onclick = closeSettings;
+document.getElementById("setMask").onclick = function (ev) {
+  if (ev.target === this) closeSettings();
+};
+document.getElementById("setSave").onclick = saveSettings;
+document.getElementById("keyReset").onclick = function () {
+  for (var i = 0; i < SHORTCUTS.length; i++)
+    SETTINGS["key_" + SHORTCUTS[i][0]] =
+      SHORTCUT_LOCKED[SHORTCUTS[i][0]] ? "" : SHORTCUTS[i][2];
+  SETTINGS.speedToggleRate = 10;
+  renderKeys();
+};
+document.getElementById("btnOpenData").onclick = function () { post({ action: "opendata" }); };
+
+function askLogin() {
+  post({ action: UIN ? "switch" : "login" });
+}
+
+function doLogout() {
+  askConfirm("退出当前账号",
+             "会清空这个账号的登录态，下次使用需要重新登录。<br>账号标签会保留。",
+             "退出", "", function () {
+    document.getElementById("status").innerHTML = "正在退出…";
+    post({ action: "logout" });
+  });
+}
+
+function enter(zone) {
+  if (!zone) return;
+  if (!UIN) { askLogin(); return; }
+  document.getElementById("status").innerHTML =
+    '正在进入 <b>' + zone.name + '</b> …';
+  post({ action: "play", zones: zone.id + "|" + zone.name });
+}
+
+document.getElementById("q").oninput = function () { renderList(this.value); };
+document.getElementById("q").onkeydown = function (e) {
+  if (e.keyCode === 13 && curList.length > 0) enter(curList[0]);
+};
+
+renderAccts();
+renderAreas();
+document.getElementById("sideSet").onclick = openSettings;
+document.getElementById("dataPath").textContent = window.__DATADIR__ || "bin\\";
+post({ action: "hello" });
+renderList("");
+document.getElementById("loading").style.display = "none";
+
+if (!ALL.length) {
+  document.getElementById("list").innerHTML =
+    '<div style="grid-column:1/-1;text-align:center;padding:60px var(--sp-8, 20px);color:var(--c-text-4, #6e7681);font-size:var(--fs-md, 13px);line-height:2">' +
+    '这个账号还没有登录<br>' +
+    '<button onclick="askLogin()" style="margin-top:var(--sp-2, 6px);padding:9px 22px;border:0;border-radius:8px;' +
+    'background:linear-gradient(180deg,var(--c-accent-grad, #ff9b52),var(--c-accent-deep, #f2762a));color:var(--c-white, #fff);font-size:var(--fs-md, 13px);font-weight:600;cursor:pointer">' +
+    '登 录</button>' +
+    '</div>';
+}
+if (!UIN) {
+  document.getElementById("status").innerHTML =
+    '<span style="color:var(--c-accent, #ff8a3d)">这个账号还没登录，点上面的「登录」或右上角「+ 添加账号」</span>';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+  hook 已装: InternetOpenUrlW @0x755AAA90
+  hook 已装: HttpOpenRequestW @0x75544940
+  hook 已装: InternetReadFile @0x754FB0F0
+Movie = https://res.huoying.qq.com/NarutoBeta11.07Build301/entry.swf
+
+=== 网络相关模块 ===
+  Flash.ocx base=0x572B0000
+  WS2_32.dll base=0x778A0000
+  WININET.dll base=0x75230000
+  urlmon.dll base=0x61E70000
+  WINHTTP.dll base=0x6C710000
+
+=== 句柄 -> URL ===
+  0x00CC000C  /NarutoBeta11.07Build301/NarutoBeta11.06Build301/assets/loading/cfg.xml
+  0x00CC0014  /NarutoBeta11.07Build301/NarutoBeta9.06Build301/flash/core/LoginConfig.xml
+  0x00CC001C  /fcgi-bin/oss_report.fcgi?uin=null&role_id=0&svr_id=&log_id=101002&msg=0&via=
+
+=== 记录 ===
+  hook 已装: InternetOpenUrlW @0x755AAA90
+  hook 已装: HttpOpenRequestW @0x75544940
+  hook 已装: InternetReadFile @0x754FB0F0
+  [OpenRequest] h=0x00CC000C /NarutoBeta11.07Build301/entry.swf
+  *** SWF 字节来自 h=0x00CC000C read=2048 对应请求=/NarutoBeta11.07Build301/entry.swf
+  [OpenRequest] h=0x00CC000C /
+  [OpenRequest] h=0x00CC0014 /NarutoBeta11.07Build301/resource.cfg
+  [OpenRequest] h=0x00CC0014 /crossdomain.xml
+  [OpenRequest] h=0x00CC001C /fcgi-bin/oss_report.fcgi?uin=null&role_id=0&svr_id=&log_id=101002&msg=0&via=
+  [OpenRequest] h=0x00CC000C /NarutoBeta11.07Build301/NarutoBeta11.06Build301/assets/loading/cfg.xml
+  [OpenRequest] h=0x00CC0014 /NarutoBeta11.07Build301/NarutoBeta9.06Build301/flash/core/LoginConfig.xml

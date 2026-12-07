@@ -1,0 +1,32 @@
+ExW 安装结果: True
+  hook 已安装: InternetReadFileExW @0x754D60A0 tramp@0x0E1C0000
+安装结果: True
+  hook 已安装: InternetReadFile @0x754FB0F0  trampoline@0x0E1B0000
+设置 Movie = http://127.0.0.1:8791/entry-probe3.swf
+ReadyState = 4
+TotalFrames = 1
+DeliveredBytes = 0
+ReplacedCalls = 0
+
+InternetReadFile 调用次数: 34  SWF 命中: 0
+--- 观察日志 ---
+  hook 已安装: InternetReadFile @0x754FB0F0  trampoline@0x0E1B0000
+  SWF 头(未替换): read=2048 声明=268500
+  read=6144 head=E2-74-1E toRead=6144
+  read=8192 head=CE-32-4F toRead=8192
+  read=8192 head=94-61-00 toRead=8192
+  read=8192 head=3F-86-3A toRead=8192
+  read=8192 head=CD-D0-77 toRead=8192
+  read=8192 head=2D-9E-20 toRead=8192
+  read=8192 head=39-22-08 toRead=8192
+  read=8192 head=B8-EB-CA toRead=8192
+  read=8192 head=E2-C9-E2 toRead=8192
+  read=8192 head=DA-A1-8E toRead=8192
+  read=8192 head=F6-65-7E toRead=8192
+  read=8192 head=1C-5C-B4 toRead=8192
+  read=8192 head=A8-DE-16 toRead=8192
+  read=8192 head=1F-C0-86 toRead=8192
+  read=8192 head=59-2A-69 toRead=8192
+  read=8192 head=F8-70-0F toRead=8192
+  read=8192 head=50-46-0B toRead=8192
+  read=8192 head=5F-C0-E4 toRead=8192

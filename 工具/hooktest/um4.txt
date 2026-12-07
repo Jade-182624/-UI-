@@ -1,0 +1,77 @@
+接管结果: True
+  诊断: Flash.ocx impRva=0x1311678 size=0x1E0
+  Flash.ocx base=0x57360000 导入 DLL 列表:
+      [0] dwmapi.dll
+      [1] api-ms-win-core-winrt-l1-1-0.dll
+      [2] api-ms-win-core-winrt-string-l1-1-0.dll
+      [3] VERSION.dll
+      [4] WINMM.dll
+      [5] WININET.dll
+      [6] CRYPT32.dll
+      [7] OLEAUT32.dll
+      [8] DSOUND.dll
+      [9] MSIMG32.dll
+      [10] KERNEL32.dll
+      [11] USER32.dll
+      [12] GDI32.dll
+      [13] ADVAPI32.dll
+      [14] SHELL32.dll
+      [15] ole32.dll
+      [16] SHLWAPI.dll
+      [17] urlmon.dll
+      [18] UIAutomationCore.DLL
+      [19] mscms.dll
+      [20] IPHLPAPI.DLL
+      [21] WS2_32.dll
+      [22] RPCRT4.dll
+  IAT 已接管: Flash.ocx!urlmon.dll:CreateURLMoniker slot@0x58275B64 orig@0x61F298C0
+  IAT 已接管: Flash.ocx!urlmon.dll:RegisterBindStatusCallback slot@0x58275B60 orig@0x61EE3F90
+  IAT 已接管: Flash.ocx!urlmon.dll:HlinkSimpleNavigateToMoniker slot@0x58275B5C orig@0x61F76420
+  IAT 已接管: Flash.ocx!urlmon.dll:CopyStgMedium slot@0x58275B68 orig@0x61F7A5B0
+Movie = http://127.0.0.1:8791/entry-fresh.swf
+
+=== urlmon 调用记录 ===
+  诊断: Flash.ocx impRva=0x1311678 size=0x1E0
+  Flash.ocx base=0x57360000 导入 DLL 列表:
+      [0] dwmapi.dll
+      [1] api-ms-win-core-winrt-l1-1-0.dll
+      [2] api-ms-win-core-winrt-string-l1-1-0.dll
+      [3] VERSION.dll
+      [4] WINMM.dll
+      [5] WININET.dll
+      [6] CRYPT32.dll
+      [7] OLEAUT32.dll
+      [8] DSOUND.dll
+      [9] MSIMG32.dll
+      [10] KERNEL32.dll
+      [11] USER32.dll
+      [12] GDI32.dll
+      [13] ADVAPI32.dll
+      [14] SHELL32.dll
+      [15] ole32.dll
+      [16] SHLWAPI.dll
+      [17] urlmon.dll
+      [18] UIAutomationCore.DLL
+      [19] mscms.dll
+      [20] IPHLPAPI.DLL
+      [21] WS2_32.dll
+      [22] RPCRT4.dll
+  IAT 已接管: Flash.ocx!urlmon.dll:CreateURLMoniker slot@0x58275B64 orig@0x61F298C0
+  IAT 已接管: Flash.ocx!urlmon.dll:RegisterBindStatusCallback slot@0x58275B60 orig@0x61EE3F90
+  IAT 已接管: Flash.ocx!urlmon.dll:HlinkSimpleNavigateToMoniker slot@0x58275B5C orig@0x61F76420
+  IAT 已接管: Flash.ocx!urlmon.dll:CopyStgMedium slot@0x58275B68 orig@0x61F7A5B0
+  [RegisterBindStatusCallback] pBC=0x0A933D88 pBSCb=0x014E01D8
+  [CreateURLMoniker] url=http://127.0.0.1:8791/entry-fresh.swf
+  [CreateURLMoniker] url=http://127.0.0.1:8791/entry-fresh.swf
+  [RegisterBindStatusCallback] pBC=0x0A987380 pBSCb=0x014DFD40
+  [CreateURLMoniker] url=http://127.0.0.1:8791/entry-fresh.swf
+  [CreateURLMoniker] url=http://ied-tqosweb.qq.com:8001
+  [RegisterBindStatusCallback] pBC=0x0A987980 pBSCb=0x014DF800
+  [CreateURLMoniker] url=http://127.0.0.1:8791/entry-fresh.swf
+  [CreateURLMoniker] url=http://127.0.0.1:8791/resource.cfg
+  [RegisterBindStatusCallback] pBC=0x0A987700 pBSCb=0x014DF8A8
+  [CreateURLMoniker] url=http://127.0.0.1:8791/entry-fresh.swf
+  [CreateURLMoniker] url=https://report.huoying.qq.com/crossdomain.xml
+  [RegisterBindStatusCallback] pBC=0x0ECC9B38 pBSCb=0x014E01D8
+  [CreateURLMoniker] url=http://127.0.0.1:8791/entry-fresh.swf
+  [CreateURLMoniker] url=http://127.0.0.1:8791/flash/core/LoginConfig.xml

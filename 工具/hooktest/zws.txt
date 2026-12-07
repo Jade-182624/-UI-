@@ -1,0 +1,32 @@
+ExW 安装结果: True
+  hook 已安装: InternetReadFileExW @0x754D60A0 tramp@0x0D790000
+安装结果: True
+  hook 已安装: InternetReadFile @0x754FB0F0  trampoline@0x0D780000
+DeleteUrlCacheEntry = False
+设置 Movie = http://127.0.0.1:8791/entry-hud-zws.swf
+ReadyState = 4
+DeliveredBytes = 0
+ReplacedCalls = 0
+
+InternetReadFile 调用次数: 31  SWF 命中: 0
+--- 观察日志 ---
+  hook 已安装: InternetReadFile @0x754FB0F0  trampoline@0x0D780000
+  SWF 头(未替换): read=2048 声明=271291
+  read=6144 head=B5-29-70 toRead=6144
+  read=8192 head=EC-A1-26 toRead=8192
+  read=8192 head=72-8D-E2 toRead=8192
+  read=8192 head=97-89-72 toRead=8192
+  read=8192 head=91-26-34 toRead=8192
+  read=8192 head=2B-16-38 toRead=8192
+  read=8192 head=9A-B8-B2 toRead=8192
+  read=8192 head=EF-4E-14 toRead=8192
+  read=8192 head=F6-E2-DF toRead=8192
+  read=8192 head=C4-06-8C toRead=8192
+  read=8192 head=7B-CE-0D toRead=8192
+  read=8192 head=5E-58-B2 toRead=8192
+  read=8192 head=27-C0-2D toRead=8192
+  read=8192 head=A9-DD-87 toRead=8192
+  read=8192 head=8A-1C-7C toRead=8192
+  read=8192 head=52-95-3C toRead=8192
+  read=8192 head=9C-8F-44 toRead=8192
+  read=8192 head=06-1E-B9 toRead=8192

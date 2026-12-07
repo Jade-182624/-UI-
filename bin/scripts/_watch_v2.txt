@@ -1,0 +1,442 @@
+    /// <summary>
+    /// 只读黑匣子 v2：每 15 秒一行写 watch.log。
+    ///
+    /// v1 用 WM_PAINT 计数判断“画面有没有出帧”，实测作废：wmode=direct 的 Flash 根本不走 WM_PAINT
+    /// （健康状态下也恒为 0），会全程误报停帧。v2 改成直接取画面指纹：
+    /// 每 15 秒对 Flash 控件做一次 PrintWindow，稀疏抽 4000 个点算 FNV 指纹，与上一次比对。
+    ///   成本约 30ms / 15 秒（0.2%），且只在游戏处于前台时才采 —— 后台时 Flash 自己被限速，
+    ///   画面本来就不动，采了必误判。
+    /// 判据：连续 3 次指纹完全相同（45 秒画面一个字都没变）→ 判为停帧，dump 一次现场。
+    ///
+    /// 三条硬约束（都是踩过的坑）：
+    ///   1. 绝不按帧率抓屏：本机一次抓屏固定 33ms，20ms 一次的采样会把 UI 线程吃满，游戏直接冻死；
+    ///   2. 采样与抓图都在独立线程：UI 线程真卡住时 WinForms 定时器不会走，那就采不到现场；
+    ///   3. 不动任何状态：不 nudge、不重载、不发消息，只写文件。
+    ///
+    /// 关掉：set WATCH=0
+    /// </summary>
+    internal static class Watch
+    {
+        [StructLayout(LayoutKind.Sequential)]
+        private struct GTI
+        {
+            public int cbSize;
+            public int flags;
+            public IntPtr hwndActive;
+            public IntPtr hwndFocus;
+            public IntPtr hwndCapture;
+            public IntPtr hwndMenuOwner;
+            public IntPtr hwndMoveSize;
+            public IntPtr hwndCaret;
+            public int careL;
+            public int careT;
+            public int careR;
+            public int careB;
+        }
+
+        [DllImport("user32.dll")]
+        private static extern bool GetGUIThreadInfo(int tid, ref GTI g);
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(IntPtr h, out int pid);
+        [DllImport("user32.dll")]
+        private static extern bool IsWindowEnabled(IntPtr h);
+        [DllImport("user32.dll")]
+        private static extern bool GetClientRect(IntPtr h, out W.RECT r);
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags);
+        [DllImport("user32.dll", CharSet = CharSet.Auto)]
+        private static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+        [DllImport("user32.dll", CharSet = CharSet.Auto)]
+        private static extern IntPtr SendMessageTimeout(IntPtr h, int msg, IntPtr w, IntPtr l,
+            uint flags, uint timeout, out IntPtr res);
+
+        private static readonly object Sync = new object();
+        private static readonly object FrameLock = new object();
+
+        private static int _paint;
+        private static int _timer;
+        private static int _msg;
+        private static volatile bool _on;
+        private static System.Threading.Timer _tm;
+        private static System.Threading.Thread _cap;
+        private static Process _self;
+        private static Process _host;
+        private static int _hostPid;
+        private static int _uiTid;
+        private static TimeSpan _selfCpu;
+        private static TimeSpan _hostCpu;
+        private static TimeSpan _uiCpu;
+        private static DateTime _last = DateTime.MinValue;
+        private static string _file = "";
+        private static string _file1 = "";
+
+        // 抓图线程写、采样线程读
+        private static string _sigLast = "";
+        private static string _frameState = "-";
+        private static int _capMs = -1;
+        private static bool _capBroken;
+        private static IntPtr _flash = IntPtr.Zero;
+
+        private static int _sameCount;
+        private static int _stallSec;
+        private static bool _stalled;
+
+        public static bool Enabled { get { return _on; } }
+        public static void NotePaint() { _paint++; }
+        public static void NoteTimer() { _timer++; }
+        public static void NoteAny() { _msg++; }
+
+        public static void Start()
+        {
+            try
+            {
+                if (Environment.GetEnvironmentVariable("WATCH") == "0")
+                {
+                    Program.Log("WATCH 黑匣子关闭（WATCH=0）");
+                    return;
+                }
+                _file = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "watch.log");
+                _file1 = _file + ".1";
+                _self = Process.GetCurrentProcess();
+                _uiTid = (int)W.GetCurrentThreadId();
+                if (Program.ParentHandle != IntPtr.Zero)
+                {
+                    int hp = 0;
+                    GetWindowThreadProcessId(Program.ParentHandle, out hp);
+                    _hostPid = hp;
+                }
+                RefreshHost();
+                _selfCpu = _self.TotalProcessorTime;
+                _on = true;
+                _cap = new System.Threading.Thread(CaptureLoop);
+                _cap.IsBackground = true;
+                _cap.Name = "WatchCapture";
+                _cap.Priority = System.Threading.ThreadPriority.BelowNormal;
+                _cap.Start();
+                _tm = new System.Threading.Timer(Tick, null, 15000, 15000);
+                Write("WATCH 启动 pid=" + _self.Id + " zone=" + Program.ZoneId
+                    + " v2：每 15 秒一行，画面指纹判活；WATCH=0 可关");
+            }
+            catch (Exception ex)
+            {
+                try { Program.Log("WATCH 启动失败 " + ex.Message); } catch { }
+            }
+        }
+
+        // ---------------- 抓图线程 ----------------
+        private static void CaptureLoop()
+        {
+            System.Threading.Thread.Sleep(8000);   // 等页面把 Flash 挂上来
+            while (_on)
+            {
+                try
+                {
+                    CaptureOnce();
+                }
+                catch { }
+                System.Threading.Thread.Sleep(15000);
+            }
+        }
+
+        private static void CaptureOnce()
+        {
+            if (_capBroken) return;
+            IntPtr h = FindFlash();
+            if (h == IntPtr.Zero) { lock (FrameLock) { _frameState = "nofla"; } return; }
+
+            // 后台时 Flash 自己会被限速，画面本来就不动，采了必误判
+            if (!ForegroundOurs()) { lock (FrameLock) { _frameState = "bg"; } return; }
+
+            // UI 线程要是真卡住了，PrintWindow 会永远等下去 —— 先用带超时的 WM_NULL 探一下
+            IntPtr res;
+            if (SendMessageTimeout(Program.FormHandle, 0, IntPtr.Zero, IntPtr.Zero, 3, 1500, out res) == IntPtr.Zero)
+            {
+                lock (FrameLock) { _frameState = "uihang"; }
+                return;
+            }
+
+            Stopwatch sw = Stopwatch.StartNew();
+            string sig = Fingerprint(h);
+            sw.Stop();
+
+            lock (FrameLock)
+            {
+                _capMs = (int)sw.ElapsedMilliseconds;
+                if (sig == null) { _frameState = "err"; return; }
+                if (_sigLast.Length != 0 && sig == _sigLast) _frameState = "same";
+                else _frameState = "chg";
+                _sigLast = sig;
+            }
+        }
+
+        private static string Fingerprint(IntPtr hwnd)
+        {
+            W.RECT r;
+            if (!GetClientRect(hwnd, out r)) return null;
+            int w = r.R - r.L;
+            int h = r.B - r.T;
+            if (w < 16 || h < 16) return null;
+            Bitmap bmp = null;
+            try
+            {
+                bmp = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+                using (Graphics g = Graphics.FromImage(bmp))
+                {
+                    IntPtr hdc = g.GetHdc();
+                    bool ok = PrintWindow(hwnd, hdc, 2);   // PW_RENDERFULLCONTENT
+                    g.ReleaseHdc(hdc);
+                    if (!ok) { _capBroken = true; return null; }
+                }
+                System.Drawing.Imaging.BitmapData bd = bmp.LockBits(new Rectangle(0, 0, w, h),
+                    System.Drawing.Imaging.ImageLockMode.ReadOnly,
+                    System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+                try
+                {
+                    int total = (bd.Stride * h) / 4;
+                    int step = total / 4000;
+                    if (step < 1) step = 1;
+                    uint fnv = 2166136261;
+                    for (int i = 0; i < total; i += step)
+                    {
+                        int v = Marshal.ReadInt32(bd.Scan0, i * 4);
+                        fnv = (fnv ^ (uint)(v & 0xFFFFFF)) * 16777619;
+                    }
+                    return fnv.ToString("X8") + ":" + step;
+                }
+                finally { bmp.UnlockBits(bd); }
+            }
+            catch { _capBroken = true; return null; }
+            finally { if (bmp != null) bmp.Dispose(); }
+        }
+
+        private static IntPtr FindFlash()
+        {
+            if (_flash != IntPtr.Zero && W.IsWindow(_flash)) return _flash;
+            _flash = IntPtr.Zero;
+            IntPtr f = Program.FormHandle;
+            if (f == IntPtr.Zero) return IntPtr.Zero;
+            W.EnumChildWindows(f, delegate(IntPtr h, IntPtr l)
+            {
+                StringBuilder c = new StringBuilder(64);
+                W.GetClassName(h, c, 64);
+                if (c.ToString() == "MacromediaFlashPlayerActiveX") { _flash = h; return false; }
+                return true;
+            }, IntPtr.Zero);
+            return _flash;
+        }
+
+        // ---------------- 采样线程 ----------------
+        private static void Tick(object state)
+        {
+            try
+            {
+                if (!_on) return;
+                DateTime now = DateTime.Now;
+                double sec = _last == DateTime.MinValue ? 15.0 : (now - _last).TotalSeconds;
+                if (sec < 0.05) sec = 0.05;
+                _last = now;
+
+                _self.Refresh();
+                TimeSpan sc = _self.TotalProcessorTime;
+                double cpu = (sc - _selfCpu).TotalMilliseconds / (sec * 10.0);
+                _selfCpu = sc;
+
+                // UI 线程 vs 其它线程的 CPU 拆分：停帧时“引擎线程全闲、只剩 UI 线程在泵消息”是个强特征
+                double uiCpu = 0, othCpu = 0;
+                try
+                {
+                    TimeSpan uiNow = TimeSpan.Zero;
+                    TimeSpan othNow = TimeSpan.Zero;
+                    foreach (ProcessThread pt in _self.Threads)
+                    {
+                        TimeSpan t = pt.TotalProcessorTime;
+                        if (pt.Id == _uiTid) uiNow += t; else othNow += t;
+                    }
+                    uiCpu = (uiNow - _uiCpu).TotalMilliseconds / (sec * 10.0);
+                    othCpu = (uiNow + othNow - _uiCpu - _othCpu).TotalMilliseconds / (sec * 10.0) - uiCpu;
+                    _uiCpu = uiNow;
+                    _othCpu = uiNow + othNow;
+                }
+                catch { }
+
+                RefreshHost();
+                double hcpu = -1;
+                if (_host != null)
+                {
+                    TimeSpan hc = _host.TotalProcessorTime;
+                    hcpu = (hc - _hostCpu).TotalMilliseconds / (sec * 10.0);
+                    _hostCpu = hc;
+                }
+
+                int p = System.Threading.Interlocked.Exchange(ref _paint, 0);
+                int t = System.Threading.Interlocked.Exchange(ref _timer, 0);
+                int m = System.Threading.Interlocked.Exchange(ref _msg, 0);
+
+                string fstate;
+                int capms;
+                lock (FrameLock)
+                {
+                    fstate = _frameState;
+                    capms = _capMs;
+                }
+
+                StringBuilder sb = new StringBuilder(360);
+                sb.Append("t=").Append(now.ToString("HH:mm:ss"));
+                sb.Append(" rate=").Append(Speed.Factor.ToString("0.00"));
+                sb.Append(" cpu=").Append(cpu.ToString("0.0")).Append('%');
+                sb.Append(" ui=").Append(uiCpu.ToString("0.0")).Append('%');
+                sb.Append(" oth=").Append(othCpu < 0 ? "0.0" : othCpu.ToString("0.0")).Append('%');
+                sb.Append(" hostcpu=").Append(hcpu < 0 ? "?" : hcpu.ToString("0.0") + "%");
+                sb.Append(" vm=").Append((int)(_self.VirtualMemorySize64 / 1048576)).Append("MB");
+                sb.Append(" ws=").Append((int)(_self.WorkingSet64 / 1048576)).Append("MB");
+                sb.Append(" thr=").Append(_self.Threads.Count);
+                if (_host != null)
+                {
+                    sb.Append(" hostvm=").Append((int)(_host.VirtualMemorySize64 / 1048576)).Append("MB");
+                    sb.Append(" hostthr=").Append(_host.Threads.Count);
+                }
+                sb.Append(" msg=").Append((int)(m / sec)).Append("/s");
+                sb.Append(" timer=").Append((t / sec).ToString("0.0")).Append("/s");
+                sb.Append(" frame=").Append(fstate);
+                sb.Append(" capms=").Append(capms < 0 ? "?" : capms.ToString());
+                sb.Append(" fg=").Append(FgText());
+                sb.Append(" foc=").Append(FocusText());
+                Write(sb.ToString());
+
+                // ---- 停帧判定：只看画面指纹，paint 一律不参与 ----
+                if (fstate == "same") _sameCount++;
+                else if (fstate == "chg") _sameCount = 0;
+
+                if (!_stalled && _sameCount >= 3)
+                {
+                    _stalled = true;
+                    _stallSec = 0;
+                    Write("WATCH STALL begin 连续" + _sameCount + "次采样画面指纹完全相同（约 45 秒没动）");
+                    try { Program.Log("WATCH STALL begin 画面停止重绘"); } catch { }
+                    Dump("begin");
+                }
+                else if (_stalled)
+                {
+                    if (fstate == "chg")
+                    {
+                        _stalled = false;
+                        _sameCount = 0;
+                        Write("WATCH STALL end 画面恢复，停帧约" + _stallSec + "秒");
+                        try { Program.Log("WATCH STALL end 停帧约" + _stallSec + "秒"); } catch { }
+                    }
+                    else if (fstate == "same")
+                    {
+                        _stallSec += 15;
+                        if (_stallSec == 30 || _stallSec == 90 || _stallSec == 300)
+                        {
+                            Dump("stall+" + _stallSec + "s");
+                        }
+                    }
+                }
+            }
+            catch { }
+        }
+
+        private static TimeSpan _othCpu;
+
+        private static void RefreshHost()
+        {
+            try
+            {
+                if (_hostPid == 0) { _host = null; return; }
+                if (_host == null || _host.Id != _hostPid)
+                {
+                    _host = Process.GetProcessById(_hostPid);
+                    _hostCpu = _host.TotalProcessorTime;
+                }
+                _host.Refresh();
+            }
+            catch { _host = null; }
+        }
+
+        private static bool ForegroundOurs()
+        {
+            try
+            {
+                IntPtr fg = W.GetForegroundWindow();
+                if (fg == IntPtr.Zero) return false;
+                int pid = 0;
+                GetWindowThreadProcessId(fg, out pid);
+                return pid == _self.Id || (_hostPid != 0 && pid == _hostPid);
+            }
+            catch { return false; }
+        }
+
+        private static string FgText()
+        {
+            try
+            {
+                IntPtr fg = W.GetForegroundWindow();
+                if (fg == IntPtr.Zero) return "none";
+                int pid = 0;
+                GetWindowThreadProcessId(fg, out pid);
+                if (pid == _self.Id) return "self";
+                if (_hostPid != 0 && pid == _hostPid) return "host";
+                return "other" + pid;
+            }
+            catch { return "?"; }
+        }
+
+        private static string FocusText()
+        {
+            try
+            {
+                GTI g = new GTI();
+                g.cbSize = Marshal.SizeOf(typeof(GTI));
+                if (!GetGUIThreadInfo(_uiTid, ref g)) return "?";
+                if (g.hwndFocus == IntPtr.Zero) return "none";
+                StringBuilder c = new StringBuilder(64);
+                W.GetClassName(g.hwndFocus, c, 64);
+                return c.ToString() + "(0x" + g.hwndFocus.ToInt64().ToString("X") + ")";
+            }
+            catch { return "?"; }
+        }
+
+        private static void Dump(string tag)
+        {
+            try
+            {
+                Write("WATCH DUMP " + tag + " fg=" + FgText() + " foc=" + FocusText());
+                IntPtr f = Program.FormHandle;
+                if (f == IntPtr.Zero) { Write("WATCH DUMP 没有窗口句柄"); return; }
+                W.EnumChildWindows(f, delegate(IntPtr h, IntPtr l)
+                {
+                    StringBuilder c = new StringBuilder(64);
+                    W.GetClassName(h, c, 64);
+                    StringBuilder tx = new StringBuilder(160);
+                    GetWindowText(h, tx, 160);
+                    Write("WATCH DUMP child 0x" + h.ToInt64().ToString("X")
+                        + " " + c.ToString()
+                        + " vis=" + W.IsWindowVisible(h)
+                        + " en=" + IsWindowEnabled(h)
+                        + " title=" + tx.ToString());
+                    return true;
+                }, IntPtr.Zero);
+            }
+            catch (Exception ex) { Write("WATCH DUMP 失败 " + ex.Message); }
+        }
+
+        private static void Write(string s)
+        {
+            try
+            {
+                lock (Sync)
+                {
+                    System.IO.FileInfo fi = new System.IO.FileInfo(_file);
+                    if (fi.Exists && fi.Length > 2 * 1024 * 1024)
+                    {
+                        if (System.IO.File.Exists(_file1)) System.IO.File.Delete(_file1);
+                        System.IO.File.Move(_file, _file1);
+                    }
+                    System.IO.File.AppendAllText(_file,
+                        DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff ") + s + "\r\n", Encoding.UTF8);
+                }
+            }
+            catch { }
+        }
+    }

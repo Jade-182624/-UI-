@@ -1,0 +1,16 @@
+/*
+ * 药水 HUD 的外观参数（模块运行时从 http://127.0.0.1:<port>/potion.json 读取）
+ * 改完这个文件，游戏里按 F5 即生效 —— 不需要编译、不需要重做补丁。
+ */
+{
+  "numColor": "#7BFF2D",
+  "sepColor": "#FFFFFF",
+  "sep": "/",
+  "gap": 0,
+  "dy": 2,
+  "outlineColor": "#000000",
+  "outlineSize": 1,
+  "outlineStrength": 255,
+  "blur": 1,
+  "fontScale": 1
+}

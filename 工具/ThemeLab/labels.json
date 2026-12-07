@@ -1,0 +1,354 @@
+{
+  "--c-accent": {
+    "group": "颜色",
+    "label": "主强调"
+  },
+  "--c-accent-2": {
+    "group": "颜色",
+    "label": "次强调"
+  },
+  "--c-accent-deep": {
+    "group": "颜色",
+    "label": "强调深色"
+  },
+  "--c-accent-grad": {
+    "group": "颜色",
+    "label": "强调渐变"
+  },
+  "--c-accent-hi-rgb": {
+    "group": "其他",
+    "label": "--c-accent-hi-rgb"
+  },
+  "--c-accent-mid-rgb": {
+    "group": "其他",
+    "label": "--c-accent-mid-rgb"
+  },
+  "--c-accent-rgb": {
+    "group": "其他",
+    "label": "--c-accent-rgb"
+  },
+  "--c-accent-soft": {
+    "group": "颜色",
+    "label": "强调浅色"
+  },
+  "--c-bg-0": {
+    "group": "颜色",
+    "label": "底层背景"
+  },
+  "--c-bg-1": {
+    "group": "颜色",
+    "label": "顶栏/侧栏底"
+  },
+  "--c-bg-2": {
+    "group": "颜色",
+    "label": "卡片底"
+  },
+  "--c-bg-3": {
+    "group": "颜色",
+    "label": "内凹区"
+  },
+  "--c-bg-accent-soft": {
+    "group": "颜色",
+    "label": "强调浅底"
+  },
+  "--c-bg-danger-soft": {
+    "group": "颜色",
+    "label": "危险浅底"
+  },
+  "--c-bg-dlg-hover": {
+    "group": "颜色",
+    "label": "弹窗悬停"
+  },
+  "--c-bg-dlg-input": {
+    "group": "颜色",
+    "label": "弹窗输入底"
+  },
+  "--c-bg-footer": {
+    "group": "颜色",
+    "label": "底栏底"
+  },
+  "--c-bg-grad-end": {
+    "group": "颜色",
+    "label": "渐变终点"
+  },
+  "--c-bg-grad-start": {
+    "group": "颜色",
+    "label": "渐变起点"
+  },
+  "--c-bg-hover": {
+    "group": "颜色",
+    "label": "悬停底"
+  },
+  "--c-bg-input": {
+    "group": "颜色",
+    "label": "输入框底"
+  },
+  "--c-bg-pill": {
+    "group": "颜色",
+    "label": "药丸按钮"
+  },
+  "--c-bg-pill-active": {
+    "group": "颜色",
+    "label": "药丸按下"
+  },
+  "--c-bg-side": {
+    "group": "颜色",
+    "label": "侧栏底"
+  },
+  "--c-bg-zone-active": {
+    "group": "颜色",
+    "label": "区服按下"
+  },
+  "--c-black-rgb": {
+    "group": "其他",
+    "label": "--c-black-rgb"
+  },
+  "--c-danger": {
+    "group": "颜色",
+    "label": "危险红"
+  },
+  "--c-danger-alt": {
+    "group": "颜色",
+    "label": "危险红(备)"
+  },
+  "--c-danger-deep-rgb": {
+    "group": "其他",
+    "label": "--c-danger-deep-rgb"
+  },
+  "--c-danger-hover": {
+    "group": "颜色",
+    "label": "危险悬停"
+  },
+  "--c-danger-press": {
+    "group": "颜色",
+    "label": "危险按下"
+  },
+  "--c-danger-soft": {
+    "group": "颜色",
+    "label": "危险浅色"
+  },
+  "--c-green": {
+    "group": "颜色",
+    "label": "数值绿"
+  },
+  "--c-info": {
+    "group": "颜色",
+    "label": "链接蓝"
+  },
+  "--c-line-1": {
+    "group": "颜色",
+    "label": "分隔线"
+  },
+  "--c-line-2": {
+    "group": "颜色",
+    "label": "强边线"
+  },
+  "--c-line-2-alt": {
+    "group": "颜色",
+    "label": "强边线(备)"
+  },
+  "--c-line-3": {
+    "group": "颜色",
+    "label": "弱边线"
+  },
+  "--c-line-card": {
+    "group": "颜色",
+    "label": "卡片边线"
+  },
+  "--c-line-dlg": {
+    "group": "颜色",
+    "label": "弹窗边线"
+  },
+  "--c-line-hover": {
+    "group": "颜色",
+    "label": "边线悬停"
+  },
+  "--c-line-soft": {
+    "group": "颜色",
+    "label": "极弱线"
+  },
+  "--c-ok": {
+    "group": "颜色",
+    "label": "成功绿"
+  },
+  "--c-ok-light": {
+    "group": "颜色",
+    "label": "成功绿(亮)"
+  },
+  "--c-scrim-rgb": {
+    "group": "其他",
+    "label": "--c-scrim-rgb"
+  },
+  "--c-text-1": {
+    "group": "颜色",
+    "label": "主文字"
+  },
+  "--c-text-2": {
+    "group": "颜色",
+    "label": "次主文字"
+  },
+  "--c-text-2-alt": {
+    "group": "颜色",
+    "label": "次主(备)"
+  },
+  "--c-text-3": {
+    "group": "颜色",
+    "label": "说明文字"
+  },
+  "--c-text-4": {
+    "group": "颜色",
+    "label": "弱化文字"
+  },
+  "--c-text-5": {
+    "group": "颜色",
+    "label": "更弱文字"
+  },
+  "--c-text-6": {
+    "group": "颜色",
+    "label": "极弱文字"
+  },
+  "--c-text-7": {
+    "group": "颜色",
+    "label": "次要灰"
+  },
+  "--c-text-hi-2": {
+    "group": "颜色",
+    "label": "高亮文字"
+  },
+  "--c-text-hi-rgb": {
+    "group": "其他",
+    "label": "--c-text-hi-rgb"
+  },
+  "--c-text-pill": {
+    "group": "颜色",
+    "label": "药丸文字"
+  },
+  "--c-white": {
+    "group": "颜色",
+    "label": "纯白"
+  },
+  "--c-white-rgb": {
+    "group": "其他",
+    "label": "--c-white-rgb"
+  },
+  "--fs-10": {
+    "group": "字号",
+    "label": "字号 10"
+  },
+  "--fs-11": {
+    "group": "字号",
+    "label": "字号 11"
+  },
+  "--fs-11p5": {
+    "group": "字号",
+    "label": "字号 11.5"
+  },
+  "--fs-12p5": {
+    "group": "字号",
+    "label": "字号 12.5"
+  },
+  "--fs-13p5": {
+    "group": "字号",
+    "label": "字号 13.5"
+  },
+  "--fs-14": {
+    "group": "字号",
+    "label": "字号 14"
+  },
+  "--fs-15": {
+    "group": "字号",
+    "label": "字号 15"
+  },
+  "--fs-lg": {
+    "group": "字号",
+    "label": "字号 17"
+  },
+  "--fs-md": {
+    "group": "字号",
+    "label": "字号 13"
+  },
+  "--fs-sm": {
+    "group": "字号",
+    "label": "字号 12"
+  },
+  "--r-1": {
+    "group": "圆角",
+    "label": "小圆角 6"
+  },
+  "--r-2": {
+    "group": "圆角",
+    "label": "常规圆角 12"
+  },
+  "--r-3": {
+    "group": "圆角",
+    "label": "圆角 5"
+  },
+  "--r-4": {
+    "group": "圆角",
+    "label": "圆角 7"
+  },
+  "--r-5": {
+    "group": "圆角",
+    "label": "圆角 9"
+  },
+  "--shadow": {
+    "group": "阴影",
+    "label": "阴影"
+  },
+  "--shadow-1": {
+    "group": "阴影",
+    "label": "阴影 1"
+  },
+  "--shadow-2": {
+    "group": "阴影",
+    "label": "阴影 2"
+  },
+  "--shadow-3": {
+    "group": "阴影",
+    "label": "阴影 3"
+  },
+  "--shadow-4": {
+    "group": "阴影",
+    "label": "阴影 4"
+  },
+  "--sp-1": {
+    "group": "间距",
+    "label": "间距 4"
+  },
+  "--sp-2": {
+    "group": "间距",
+    "label": "间距 6"
+  },
+  "--sp-3": {
+    "group": "间距",
+    "label": "间距 8"
+  },
+  "--sp-4": {
+    "group": "间距",
+    "label": "间距 10"
+  },
+  "--sp-5": {
+    "group": "间距",
+    "label": "间距 12"
+  },
+  "--sp-6": {
+    "group": "间距",
+    "label": "间距 14"
+  },
+  "--sp-7": {
+    "group": "间距",
+    "label": "间距 16"
+  },
+  "--sp-8": {
+    "group": "间距",
+    "label": "间距 20"
+  },
+  "--sp-gap": {
+    "group": "间距",
+    "label": "间距档位"
+  },
+  "--sp-pad": {
+    "group": "间距",
+    "label": "块内边距"
+  }
+}

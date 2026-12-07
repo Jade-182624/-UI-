@@ -1,0 +1,33 @@
+ExW 安装结果: True
+  hook 已安装: InternetReadFileExW @0x754D60A0 tramp@0x0E370000
+安装结果: True
+  hook 已安装: InternetReadFile @0x754FB0F0  trampoline@0x0E360000
+DeleteUrlCacheEntry = False
+设置 Movie = http://127.0.0.1:8791/entry-potion-merged.swf
+ReadyState = 4
+TotalFrames = 1
+DeliveredBytes = 0
+ReplacedCalls = 0
+
+InternetReadFile 调用次数: 34  SWF 命中: 0
+--- 观察日志 ---
+  hook 已安装: InternetReadFile @0x754FB0F0  trampoline@0x0E360000
+  SWF 头(未替换): read=2048 声明=270244
+  read=6144 head=87-05-AD toRead=6144
+  read=8192 head=A9-F9-9C toRead=8192
+  read=8192 head=40-78-76 toRead=8192
+  read=8192 head=9E-FE-D9 toRead=8192
+  read=8192 head=4E-75-D4 toRead=8192
+  read=8192 head=A7-B5-03 toRead=8192
+  read=8192 head=9A-77-85 toRead=8192
+  read=8192 head=03-8E-96 toRead=8192
+  read=8192 head=E0-97-15 toRead=8192
+  read=8192 head=11-55-DA toRead=8192
+  read=8192 head=FB-B2-00 toRead=8192
+  read=8192 head=70-D1-4A toRead=8192
+  read=8192 head=EC-6A-65 toRead=8192
+  read=8192 head=EF-C2-23 toRead=8192
+  read=8192 head=F1-22-D5 toRead=8192
+  read=8192 head=4F-62-E9 toRead=8192
+  read=8192 head=F9-C1-E9 toRead=8192
+  read=8192 head=CF-EA-83 toRead=8192

@@ -1,0 +1,242 @@
+    /// <summary>
+    /// 溢出菜单：列出启动器「辅助功能」里**已开启**的项，未开启的不显示。
+    /// 风格照抄音量浮层：直角、只描左/右/下三条边，上沿与标签栏无缝相接；
+    /// 行高/圆角/字号与标签栏同一套，悬停用同一块 #21262D。
+    /// 每次展开都重新读 settings.json，所以在启动器里改完开关，下一次展开就生效，不用重启。
+    /// </summary>
+    internal sealed class OverflowMenu : Control
+    {
+        private const int RowH = 30;
+        private const int PadY = 6;
+        private const int PadX = 14;
+        private const int PanelW = 244;
+
+        private static readonly Color CBack = Color.FromArgb(0x16, 0x1B, 0x22);
+        private static readonly Color CEdge = Color.FromArgb(0x2B, 0x33, 0x3D);
+        private static readonly Color CText = Color.FromArgb(0xD7, 0xDE, 0xE6);
+        private static readonly Color CTextOff = Color.FromArgb(0x77, 0x7F, 0x89);
+        private static readonly Color CHot = Color.FromArgb(0x21, 0x26, 0x2D);
+        private static readonly Color CDot = Color.FromArgb(0x4C, 0xC2, 0x8F);
+
+        // 顺序与 ui.html 的「辅助功能」区一致；只放布尔开关（倍率类、已停用项不在内）
+        private static readonly string[] Keys = {
+            "dailyTasks", "meowQuizAssist", "mailAssist", "fragmentDetails", "skillTooltipScroll",
+            "combatChangeDetails", "fashionFilters", "assistLevels", "isolateMapPlayers",
+            "autoEightGates", "autoDamo", "autoNinjaJigsaw", "missionCardsAssist",
+            "autoMerchantPotions", "shopAutoPurchase", "autoFairyActivity",
+            "autoOnlineGifts", "autoFestivalGifts", "recordPotionGains", "operationRecording"
+        };
+        private static readonly string[] Names = {
+            "自动日常", "喵问答辅助", "邮箱辅助", "碎片明细", "技能说明滚动",
+            "战力变动详情", "时装筛选", "忍者培养 / 协助 / 密卷", "屏蔽其他玩家",
+            "八门遁甲自动修炼", "一键达摩", "忍者拼图一键完成", "任务总动员辅助",
+            "商人体力药水自动购买", "杂货屋自动购买", "自动报名仙界战场 / 竞技场",
+            "领取在线礼包", "自动领取节日礼包", "记录体力药水", "鼠标记忆"
+        };
+
+        private readonly List<string> _rows = new List<string>();
+        private readonly Font _font = new Font("Microsoft YaHei UI", 9f, FontStyle.Regular, GraphicsUnit.Point);
+        private readonly Timer _watch;
+
+        private TabStrip _owner;
+        private int _outTicks;
+        private int _hoverRow = -1;
+        private bool _empty;
+
+        public OverflowMenu()
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
+                     | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+            SetStyle(ControlStyles.Selectable, false);
+            TabStop = false;
+            Visible = false;
+
+            // 鼠标离开菜单和溢出键之后自动收起，和音量面板同一套宽限
+            _watch = new Timer();
+            _watch.Interval = 260;
+            _watch.Tick += delegate
+            {
+                if (!Visible || _owner == null) return;
+                bool inside = ClientRectangle.Contains(PointToClient(Cursor.Position));
+                Point sp = _owner.PointToClient(Cursor.Position);
+                if (inside || _owner.MoreRect.Contains(sp)) { _outTicks = 0; return; }
+                if (++_outTicks >= 3) HidePanel();
+            };
+            _watch.Start();
+        }
+
+        public void Toggle(TabStrip owner)
+        {
+            if (Visible) { HidePanel(); return; }
+            ShowNear(owner);
+        }
+
+        public void ShowNear(TabStrip owner)
+        {
+            _owner = owner;
+            _outTicks = 0;
+            _hoverRow = -1;
+            Reload();
+
+            int h = PadY * 2 + _rows.Count * RowH;
+            Size = new Size(PanelW, h);
+
+            Form f = owner.FindForm();
+            Point p = owner.PointToScreen(new Point(owner.MoreRect.Right, owner.MoreRect.Bottom));
+            p.X -= PanelW;                       // 右边缘对齐溢出键右侧，向左展开
+            if (f != null)
+            {
+                Rectangle wa = Screen.FromControl(f).WorkingArea;
+                if (p.X < wa.Left + 8) p.X = wa.Left + 8;
+                if (p.X + PanelW > wa.Right - 8) p.X = wa.Right - 8 - PanelW;
+                Location = f.PointToClient(p);
+            }
+            else Location = p;
+
+            Visible = true;
+            BringToFront();
+            Invalidate();
+        }
+
+        public void HidePanel()
+        {
+            if (!Visible) return;
+            _hoverRow = -1;
+            Visible = false;
+        }
+
+        /// <summary>重新读 settings.json，只收已开启的项</summary>
+        private void Reload()
+        {
+            _rows.Clear();
+            _empty = false;
+            try
+            {
+                string path = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "settings.json");
+                string json = System.IO.File.Exists(path) ? System.IO.File.ReadAllText(path) : "";
+                for (int i = 0; i < Keys.Length; i++)
+                {
+                    if (IsTrue(json, Keys[i])) _rows.Add(Names[i]);
+                }
+            }
+            catch { }
+            if (_rows.Count == 0) { _empty = true; _rows.Add("启动器里没有已开启的辅助功能"); }
+        }
+
+        /// <summary>够用的 JSON 布尔扫描：找 "key" 后面的 : true</summary>
+        private static bool IsTrue(string json, string key)
+        {
+            if (string.IsNullOrEmpty(json)) return false;
+            string q = "\"" + key + "\"";
+            int at = json.IndexOf(q, StringComparison.Ordinal);
+            if (at < 0) return false;
+            int c = json.IndexOf(':', at + q.Length);
+            if (c < 0) return false;
+            int t = c + 1;
+            while (t < json.Length && (json[t] == ' ' || json[t] == '\t' || json[t] == '\r' || json[t] == '\n')) t++;
+            return t + 4 <= json.Length && string.CompareOrdinal(json, t, "true", 0, 4) == 0;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+
+            // 直角、只描左/右/下三条边：上沿和标签栏无缝相接（与音量浮层一致）
+            g.Clear(CBack);
+            using (var p = new Pen(CEdge, 1f))
+            {
+                g.DrawLine(p, 0, 0, 0, Height - 1);
+                g.DrawLine(p, Width - 1, 0, Width - 1, Height - 1);
+                g.DrawLine(p, 0, Height - 1, Width - 1, Height - 1);
+            }
+
+            for (int i = 0; i < _rows.Count; i++)
+            {
+                Rectangle r = new Rectangle(1, PadY + i * RowH, Width - 2, RowH);
+                bool hot = (!_empty && i == _hoverRow);
+
+                if (hot)
+                {
+                    Rectangle hr = new Rectangle(r.Left + 6, r.Top + 2, r.Width - 12, r.Height - 4);
+                    using (var path = Round(hr, 6))
+                    using (var b = new SolidBrush(CHot))
+                        g.FillPath(b, path);
+                }
+
+                int textLeft = PadX;
+                if (!_empty)
+                {
+                    // 左侧一颗小圆点表示“已开启”
+                    using (var b = new SolidBrush(CDot))
+                        g.FillEllipse(b, r.Left + 14, r.Top + r.Height / 2f - 2.5f, 5f, 5f);
+                    textLeft = r.Left + 28;
+                }
+
+                TextRenderer.DrawText(g, _rows[i], _font,
+                    new Rectangle(textLeft, r.Top, Width - textLeft - PadX, r.Height),
+                    _empty ? CTextOff : CText,
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter
+                    | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            }
+        }
+
+        private static GraphicsPath Round(Rectangle r, int radius)
+        {
+            var p = new GraphicsPath();
+            int d = radius * 2;
+            if (d > r.Width) d = r.Width;
+            if (d > r.Height) d = r.Height;
+            p.AddArc(r.Left, r.Top, d, d, 180, 90);
+            p.AddArc(r.Right - d, r.Top, d, d, 270, 90);
+            p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+            p.AddArc(r.Left, r.Bottom - d, d, d, 90, 90);
+            p.CloseFigure();
+            return p;
+        }
+
+        private int RowAt(Point p)
+        {
+            if (_empty) return -1;
+            int i = (p.Y - PadY) / RowH;
+            if (i < 0 || i >= _rows.Count) return -1;
+            return i;
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            int row = RowAt(e.Location);
+            if (row != _hoverRow)
+            {
+                _hoverRow = row;
+                Cursor = row >= 0 ? Cursors.Hand : Cursors.Default;
+                Invalidate();
+            }
+            _outTicks = 0;
+            base.OnMouseMove(e);
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            if (_hoverRow != -1)
+            {
+                _hoverRow = -1;
+                Cursor = Cursors.Default;
+                Invalidate();
+            }
+            base.OnMouseLeave(e);
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Left && RowAt(e.Location) >= 0)
+            {
+                // 功能本身还没接入，先只做收起；接入后在这里派发到对应标签
+                HidePanel();
+                return;
+            }
+            base.OnMouseUp(e);
+        }
+    }

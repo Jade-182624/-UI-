@@ -1,0 +1,24 @@
+﻿URL = https://game.huoying.qq.com/main.html?zone_id=8633&sServerID=8633&iUseQQConnect=1&sFrom=website
+=== document.cookie ===
+pgv_pvid=3008347064; ptcz=d98d2d79b50fc4cd80cfbe928dfcc1649a79a8176e91cfa76d1e6e0ba0872c87; RK=m2be19gwkW; ptui_loginuin=3368486977; eas_sid=b1n7Y9t634j3F319t1T1d4M8Q1; _qpsvr_localtk=0.2144086545099716; sServerID=8633; PTTuserFirstTime=1796428800000; access_token=B1346F9DA6ABFCF1E1382F113E261648; PTTosFirstTime=1796428800000; isHostDate=20792; acctype=qc; ts_uid=1321797185; lastLoginServerList=; sServerName=%u516C%u6D4B633%u533A%20%u5149%B7%u96C1%u6728; PTTosSysFirstTime=1796428800000; tmpLastLoginInfo=%7B%22playerlist%22%3A%5B%7B%22openid%22%3A%22A48F468A29C2F33C6314470E76FFAC40%22%2C%22zonelist%22%3A%5B8633%5D%7D%5D%7D; p_skey=@cWv1f4n5gvvss; fake_id=3368486977; weekloop=0-0-0-49; isOsSysDate=20792; appid=102045649; openid=A48F468A29C2F33C6314470E76FFAC40; IED_LOG_INFO2_QC=openid%3DA48F468A29C2F33C6314470E76FFAC40%26userUin%3D%26uin%3D%26nickName%3D%2525E6%2525A8%2525B1%2525E8%25258A%2525B1%26nickname%3D%25E6%25A8%25B1%25E8%258A%25B1%26userLoginTime%3D1796433955%26loginType%3Dqc%26logtype%3Dqc%26expires%3D86400; skey=@cWv1f4n5gvvss; isOsDate=20792
+
+=== web 对象函数 ===
+web.getUin()        = ERR:无法获取未定义或 null 引用的属性“indexOf”
+web.getCookie('skey')   = @cWv1f4n5gvvss
+web.getCookie('p_skey') = @cWv1f4n5gvvss
+web.getCookie('uin')    = 
+web.getCookie('openid') = A48F468A29C2F33C6314470E76FFAC40
+
+=== 运行时状态 ===
+web.zone_id = 8633
+web.ip      = zone.huoying.qq.com
+web.port    = 18581
+web.host    = https://res.huoying.qq.com
+web.entryVersion = NarutoBeta11.41Build315
+web.source  = website&rd=
+
+=== SWF 实例 ===
+有 entry 元素
+
+=== 页面是否报错 ===
+undefined / 0

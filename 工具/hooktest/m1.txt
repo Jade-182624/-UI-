@@ -1,0 +1,35 @@
+ExW 安装结果: True
+  hook 已安装: InternetReadFileExW @0x754D60A0 tramp@0x0D3E0000
+安装结果: True
+  已装填: 基线头 2048 字节, 原始总长 245463, 声明 267888, 补丁 245463 字节
+  hook 已安装: InternetReadFile @0x754FB0F0  trampoline@0x0D3D0000
+DeleteUrlCacheEntry = True
+设置 Movie = https://res.huoying.qq.com/NarutoBeta11.07Build301/entry.swf
+ReadyState = 4
+TotalFrames = 1
+DeliveredBytes = 245463
+dump written
+ReplacedCalls = 31
+
+InternetReadFile 调用次数: 133  SWF 命中: 1
+--- 观察日志 ---
+  已装填: 基线头 2048 字节, 原始总长 245463, 声明 267888, 补丁 245463 字节
+  hook 已安装: InternetReadFile @0x754FB0F0  trampoline@0x0D3D0000
+  命中并开始替换: 首块 2048 字节, 声明 267888
+  替换完成: 共 245463 字节
+  read=2048 head=5D-00-00 toRead=2048
+  read=6144 head=1C-54-68 toRead=6144
+  read=8192 head=C3-59-AD toRead=8192
+  read=8192 head=C7-67-C5 toRead=8192
+  read=8192 head=4C-04-D4 toRead=8192
+  read=8192 head=9D-34-44 toRead=8192
+  read=8192 head=BF-A3-B8 toRead=8192
+  read=8192 head=0F-DD-52 toRead=8192
+  read=8192 head=5E-B9-65 toRead=8192
+  read=8192 head=59-2F-FF toRead=8192
+  read=8192 head=05-ED-BF toRead=8192
+  read=8192 head=6A-B6-72 toRead=8192
+  read=8192 head=2B-2C-B3 toRead=8192
+  read=8192 head=E5-54-1A toRead=8192
+  read=8192 head=83-48-4C toRead=8192
+  read=8192 head=D2-76-E5 toRead=8192

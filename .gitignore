@@ -1,0 +1,31 @@
+# 二进制与产物
+bin/*.exe
+bin/*.dll
+bin/*.pdb
+bin/*.log
+bin/*.state
+bin/*.txt
+bin/freeze/
+bin/profiles/
+bin/queue/
+bin/assist/modules/*.swf
+bin/assist/*.swf
+工具/as3/*.swf
+工具/as3/*.abc
+工具/ThemeLab/*.exe
+工具/ThemeLab/*.log
+工具/ThemeLab/export-theme.css
+
+# 第三方 SDK / 编译器（体积大，不入库）
+工具/flex-sdk/
+工具/mingw-i686/
+工具/WebView2-SDK-解压/
+工具/ans3probe/
+
+# 归档：截图 / 备份 / 临时 / 下载
+归档/
+
+# 杂项
+*.zip
+*.7z
+_fixnotes.py

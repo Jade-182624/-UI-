@@ -1,0 +1,33 @@
+ExW 安装结果: True
+  hook 已安装: InternetReadFileExW @0x754D60A0 tramp@0x0E140000
+安装结果: True
+  hook 已安装: InternetReadFile @0x754FB0F0  trampoline@0x0E130000
+DeleteUrlCacheEntry = True
+设置 Movie = https://res.huoying.qq.com/NarutoBeta11.07Build301/entry.swf
+ReadyState = 4
+TotalFrames = 1
+DeliveredBytes = 0
+ReplacedCalls = 0
+
+InternetReadFile 调用次数: 132  SWF 命中: 0
+--- 观察日志 ---
+  hook 已安装: InternetReadFile @0x754FB0F0  trampoline@0x0E130000
+  SWF 头(未替换): read=2048 声明=267888
+  read=6144 head=C2-76-72 toRead=6144
+  read=8192 head=E3-E1-FC toRead=8192
+  read=8192 head=76-5D-CA toRead=8192
+  read=8192 head=D9-D4-E8 toRead=8192
+  read=8192 head=F1-AF-92 toRead=8192
+  read=8192 head=0F-C6-CD toRead=8192
+  read=8192 head=E3-1E-FF toRead=8192
+  read=8192 head=9F-7E-88 toRead=8192
+  read=8192 head=53-64-69 toRead=8192
+  read=8192 head=96-9B-39 toRead=8192
+  read=8192 head=D6-81-BD toRead=8192
+  read=8192 head=3F-DA-DE toRead=8192
+  read=8192 head=76-C8-E6 toRead=8192
+  read=8192 head=E5-E7-10 toRead=8192
+  read=8192 head=6B-37-65 toRead=8192
+  read=8192 head=B7-27-CB toRead=8192
+  read=8192 head=42-21-A9 toRead=8192
+  read=8192 head=63-5E-67 toRead=8192

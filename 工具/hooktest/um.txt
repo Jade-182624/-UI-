@@ -1,0 +1,12 @@
+接管结果: False
+  未在 Flash.ocx 的导入表找到 urlmon.dll:CreateURLMoniker
+  未在 Flash.ocx 的导入表找到 urlmon.dll:RegisterBindStatusCallback
+  未在 Flash.ocx 的导入表找到 urlmon.dll:HlinkSimpleNavigateToMoniker
+  未在 Flash.ocx 的导入表找到 urlmon.dll:CopyStgMedium
+Movie = http://127.0.0.1:8791/entry-fresh.swf
+
+=== urlmon 调用记录 ===
+  未在 Flash.ocx 的导入表找到 urlmon.dll:CreateURLMoniker
+  未在 Flash.ocx 的导入表找到 urlmon.dll:RegisterBindStatusCallback
+  未在 Flash.ocx 的导入表找到 urlmon.dll:HlinkSimpleNavigateToMoniker
+  未在 Flash.ocx 的导入表找到 urlmon.dll:CopyStgMedium

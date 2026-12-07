@@ -1,0 +1,21 @@
+ExW 安装结果: True
+  hook 已安装: InternetReadFileExW @0x754D60A0 tramp@0x0DD70000
+安装结果: True
+  已装填: 基线头 2048 字节, 原始总长 245463, 声明 267888, 补丁 245463 字节
+  hook 已安装: InternetReadFile @0x754FB0F0  trampoline@0x0DD60000
+设置 Movie = http://127.0.0.1:8791/entry-fresh.swf
+ReadyState = 4
+TotalFrames = 1
+DeliveredBytes = 245463
+dump written
+ReplacedCalls = 31
+
+InternetReadFile 调用次数: 34  SWF 命中: 1
+--- 观察日志 ---
+  已装填: 基线头 2048 字节, 原始总长 245463, 声明 267888, 补丁 245463 字节
+  hook 已安装: InternetReadFile @0x754FB0F0  trampoline@0x0DD60000
+  命中并开始替换: 首块 2048 字节, 声明 267888
+  替换完成: 共 245463 字节
+  read=107 head=3C-3F-78 toRead=107
+  read=460 head=3C-21-44 toRead=460
+  read=460 head=3C-21-44 toRead=460
